@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v49 --><meta name="mrvn-build" content="v49"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v52 --><meta name="mrvn-build" content="v52"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -368,6 +368,13 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
 <body data-lang="ar">
 
 <!-- SPLASH -->
+<div id="splash" class="splash" aria-hidden="false">
+  <div class="splash__inner">
+    <div class="splash__logo">MRVN</div>
+    <div class="splash__tagline">Modern Luxury Fashion</div>
+    <div class="splash__bar"><span></span></div>
+  </div>
+</div>
 
 <!-- DEMO BANNER -->
 
@@ -383,9 +390,6 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <a href="#/categories" data-i18n="nav.categories">Categories</a>
     </nav>
     <div class="site-header__actions">
-      <button class="icon-btn" id="btn-search" aria-label="Search">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      </button>
       <a href="#/cart" class="icon-btn" aria-label="Cart">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1.3 11a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8L4 8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/><path d="M9 12.5a3 3 0 0 0 6 0"/></svg>
         <span class="badge" id="cart-count" hidden>0</span>
@@ -1869,6 +1873,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       $("#co-total").textContent = money(cartTotal());
     };
     coTotals();
+    window.__coTotals = coTotals;
     setupAreas(coTotals);
   };
   const setupAreas = async (cb) => {
@@ -2133,8 +2138,32 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     const { name, params } = parseRoute();
     try {
       if (name === "product") {
-        if (State.products.find((x) => x.id === params[0])) return;
-      } else if (["checkout", "success", "login", "register", "report", "cart"].includes(name)) return;
+        const host = $("#product-page");
+        let sc = null, ss = null, q = 1;
+        if (host) {
+          const c = host.querySelector("#opt-colors .color-swatch.is-active"), z = host.querySelector("#opt-sizes .opt-chip.is-active"), qv = host.querySelector("#qty-val");
+          if (c) sc = c.getAttribute("data-color");
+          if (z) ss = z.getAttribute("data-size");
+          if (qv) q = parseInt(qv.textContent) || 1;
+        }
+        if (routes.product) await routes.product(params[0]);
+        if (host) {
+          if (sc) {
+            const b = [...host.querySelectorAll("#opt-colors .color-swatch")].find((x) => x.getAttribute("data-color") === sc);
+            if (b) b.click();
+          }
+          if (ss) {
+            const b = [...host.querySelectorAll("#opt-sizes .opt-chip")].find((x) => x.getAttribute("data-size") === ss);
+            if (b) b.click();
+          }
+          if (q > 1) {
+            const inc = host.querySelector("#qty-inc");
+            for (let i = 1; i < q && inc; i++) inc.click();
+          }
+        }
+        return;
+      }
+      if (["checkout", "success", "login", "register", "report", "cart"].includes(name)) return;
       if (routes[name]) await routes[name](...params);
     } catch (e) {
       console.error(e);
@@ -2884,7 +2913,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       }
     }
   };
-  window.MRVN = { DB, Auth, State, t, money, I18N, applyI18n, toast, live, refreshView, ensureAuth };
+  window.MRVN = { DB, Auth, State, t, money, I18N, applyI18n, toast, live, refreshView, ensureAuth, setupAreas };
   window.__startApp = function() {
     init();
   };
@@ -3898,6 +3927,14 @@ window.addEventListener("error", function(ev) {
         if (isPosts()) render(true);
       }, 250);
     };
+    window.__areasLive = function() {
+      try {
+        const n = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home";
+        if (n === "checkout" && document.getElementById("co-area") && window.MRVN && MRVN.setupAreas) MRVN.setupAreas(window.__coTotals);
+      } catch (e) {
+        console.warn("[MRVN live areas]", e);
+      }
+    };
     if (D.isDemo) {
       window.addEventListener("storage", (e) => {
         if (!e.key || e.key.indexOf("mrvn_") !== 0) return;
@@ -3925,6 +3962,9 @@ window.addEventListener("error", function(ev) {
       cr = true;
       push();
     }, (e) => console.error("[MRVN live categories]", e));
+    f.collection("delivery_areas").onSnapshot((s) => {
+      window.__areasLive();
+    }, (e) => console.warn("[MRVN live areas]", e.code || e));
     f.collection("settings").doc("shop").onSnapshot((x) => {
       const set = x.exists ? x.data() : {};
       LIVE.s = set;
