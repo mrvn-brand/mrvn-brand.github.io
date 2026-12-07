@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><!-- MRVN v24 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>MRVN — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--fg:#141414;--mut:#6f6f6b;--line:#e3e3df;--ink:#141414;--ok:#0e7b3f;--bad:#c81e1e;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overscroll-behavior:none}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;padding:0}
+[hidden]{display:none!important}
+.btn{padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}
+.btn.g{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.btn.d{background:#fff;color:var(--bad);border:1px solid #f0c9c9}
+.btn.s{padding:5px 10px;font-size:12px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{background:var(--card);border-radius:14px;padding:32px;width:min(380px,100%);display:grid;gap:14px;border:1px solid var(--line)}
+.lbox h1{font-size:26px;letter-spacing:.3em;text-align:center;font-weight:800}
+.lbox p{color:var(--mut);text-align:center;font-size:13px}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#d8d8d4;padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+aside .brand{font-size:20px;font-weight:800;letter-spacing:.3em;color:#fff;padding:0 12px 16px}
+aside a{display:block;padding:10px 12px;border-radius:8px;cursor:pointer}
+aside a:hover{background:#262626}
+aside a.on{background:#fff;color:var(--ink);font-weight:700}
+aside .out{margin-top:auto}
+main{padding:24px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.head h2{font-size:22px;font-weight:800}
+.head .tools{display:flex;gap:8px;flex-wrap:wrap}
+.head input{width:200px}
+h3{margin:22px 0 10px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card small{color:var(--mut)}.card b{display:block;font-size:24px;margin-top:4px}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:11px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:700;background:#fafaf8}
+tr:last-child td{border-bottom:0}
+td img{width:42px;height:52px;object-fit:cover;border-radius:6px;background:var(--bg)}
+.act{display:flex;gap:6px}
+.tag{padding:3px 9px;border-radius:99px;background:var(--bg);font-size:12px;font-weight:700}
+.empty{padding:36px;text-align:center;color:var(--mut)}
+.set{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;grid-template-columns:1fr 1fr;max-width:720px}
+.set .w{grid-column:1/-1}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:grid;place-items:center;padding:12px}
+.mbox{background:#fff;border-radius:14px;width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column}
+.mh,.mf{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mh{border-bottom:1px solid var(--line);font-weight:800;font-size:16px}
+.mf{border-top:1px solid var(--line);justify-content:flex-start}
+#mb{padding:20px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--mut);align-content:start}
+label.f.w{grid-column:1/-1}
+label.f.c{display:flex;align-items:center;gap:8px}
+.det{grid-column:1/-1;line-height:1.9}
+#toast{position:fixed;bottom:20px;inset-inline:0;display:grid;justify-items:center;z-index:99;pointer-events:none}
+#toast span{background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700}
+#toast span.e{background:var(--bad)}
+.pv{display:flex;gap:6px;flex-wrap:wrap}.pv img{width:56px;height:70px;object-fit:cover;border-radius:6px}
+@media(max-width:800px){
+#app{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;align-items:center}
+aside .brand{padding:0 10px}aside a{white-space:nowrap}aside .out{margin:0}
+main{padding:14px}.set,#mb{grid-template-columns:1fr}.head input{width:100%}
+}
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea,select{font-size:16px}
+@media(max-width:820px){
+#app{grid-template-columns:1fr}
+aside{position:sticky;top:0;z-index:50;height:auto;flex-direction:row;overflow-x:auto;gap:6px;padding:10px;white-space:nowrap;-webkit-overflow-scrolling:touch}
+aside .brand{padding:6px 10px;font-size:16px}aside a{padding:8px 12px;flex-shrink:0}aside small{display:none}aside .out{margin-top:0;margin-inline-start:auto}
+main{padding:14px}.tw{overflow-x:auto}.cards{grid-template-columns:1fr 1fr!important}
+}
+.warn{color:var(--bad);font-weight:700}.okc{color:#0e7b3f;font-weight:700}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lbox" id="lf">
+    <h1>MRVN</h1>
+    <p id="lmode"></p>
+    <button class="btn" type="button" id="lg" style="display:flex;align-items:center;justify-content:center;gap:10px"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37a13 13 0 1 1 8.4-22.9l6-6A21.5 21.5 0 1 0 45 24c0-1.3-.2-2.7-.5-4z"/></svg>الدخول بحساب جوجل (المالك)</button>
+    <a id="lstaff" style="text-align:center;font-size:13px;color:var(--mut);cursor:pointer;text-decoration:underline">دخول موظف بالإيميل وكلمة المرور</a>
+    <div id="lstaffbox" style="display:none;gap:10px"><input id="le" type="email" placeholder="البريد الإلكتروني" autocomplete="username"><input id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button class="btn g" type="submit">دخول الموظف</button></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside id="nav"></aside>
+  <main id="main"></main>
+</div>
+
+<div id="modal" hidden>
+  <div class="mbox">
+    <div class="mh"><span id="mt"></span><button id="mx" aria-label="إغلاق">✕</button></div>
+    <div id="mb"></div>
+    <div class="mf"><button class="btn" id="msave">حفظ</button><button class="btn g" id="mcancel">إلغاء</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+const CFG = /* ======= ضع إعدادات Firebase هنا (نفس قيم Firebase الموجودة في index.html) ======= */
+{
+  apiKey: "AIzaSyDVgeb3r_THA9ZKXcRRAe3DWnplrO-Gd8g",
+  authDomain: "mrvn-c10f5.firebaseapp.com",
+  projectId: "mrvn-c10f5",
+  storageBucket: "mrvn-c10f5.firebasestorage.app",
+  messagingSenderId: "783287442835",
+  appId: "1:783287442835:web:be226c68f081ce5be49c66",
+  measurementId: "G-8FVLEDVSDF"
+};
+const DEMO=!CFG.projectId;
+/* ===== إيميل المالك: حساب جوجل الوحيد المسموح له بالدخول كمالك. نفس الإيميل لازم يتكتب في firestore.rules ===== */
+const OWNER_EMAIL='abdulrahmanahmed1543@gmail.com';
+let ME={role:'owner',perms:{}};
+const can=p=>ME.role==='owner'||!!(ME.perms&&ME.perms[p]);
+const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',areas:'orders',customers:'customers',messages:'messages',issues:'messages',chat:'chat',contact:'messages',posts:'posts',notifs:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
+const vOK=v=>{const p=VIEWP[v];return p==='*'||(p==='owner'?ME.role==='owner':can(p))};
+const DEFAULT_PASS='admin123'; // كلمة مرور الوضع التجريبي، غيّرها من الإعدادات
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sid=v=>String(v??'').replace(/[^A-Za-z0-9_\-.:@]/g,'');
+const money=n=>Number(n||0).toLocaleString('ar-EG')+' ج.م';
+const fdate=d=>d?new Date(d).toLocaleString('ar-EG'):'—';
+const S={get(k,f){try{const v=localStorage.getItem('mrvn_'+k);return v==null?f:JSON.parse(v)}catch{return f}},set(k,v){localStorage.setItem('mrvn_'+k,JSON.stringify(v))}};
+const toast=(m,e)=>{const t=$('#toast');t.innerHTML=`<span class="${e?'e':''}">${esc(m)}</span>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',2400)};
+const kf=x=>x.id||x.code;
+let fs,au,st;
+
+/* ===== طبقة البيانات (نفس مفاتيح المتجر) ===== */
+const LIVE={};
+const DB={
+async list(c){
+  if(!DEMO&&LIVE[c])return LIVE[c];
+  if(DEMO){if(c==='users')return Object.values(S.get('users',{}));return S.get(c,[]).map(x=>c==='coupons'?{...x,id:x.id||x.code}:x)}
+  const s=await fs.collection(c).get();return s.docs.map(d=>({...d.data(),id:d.id,_no:d.data().id}))},
+async save(c,o){
+  if(DEMO){if(c==='users'){const u=S.get('users',{});u[o.id]=o;S.set('users',u);return}
+    const l=S.get(c,[]);const i=l.findIndex(x=>kf(x)===kf(o));i>=0?l[i]=o:l.push(o);S.set(c,l);return}
+  const {_no,...d}=o;await fs.collection(c).doc(String(o.id)).set(_no?{...d,id:_no}:d)},
+async del(c,id){
+  if(DEMO){if(c==='users'){const u=S.get('users',{});delete u[id];S.set('users',u);return}S.set(c,S.get(c,[]).filter(x=>kf(x)!==id));return}
+  await fs.collection(c).doc(String(id)).delete()},
+async getSet(){if(DEMO)return S.get('settings',{});const d=await fs.collection('settings').doc('shop').get();return d.exists?d.data():{}},
+async putSet(o){if(DEMO)return S.set('settings',o);await fs.collection('settings').doc('shop').set(o)}
+};
+/* ===== سجل النشاط ===== */
+const logEv=async(type,detail)=>{try{const o={id:'lg'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),type,detail:String(detail||'').slice(0,200),by:(!DEMO&&au&&au.currentUser?au.currentUser.email:'admin'),createdAt:new Date().toISOString()};if(DEMO){const l=S.get('logs',[]);l.push(o);S.set('logs',l.slice(-300))}else if(au&&au.currentUser)await fs.collection('logs').doc(o.id).set(o)}catch(e){console.warn('log fail',e)}};
+{const _s=DB.save.bind(DB),_d=DB.del.bind(DB),_p=DB.putSet.bind(DB);
+DB.save=async(c,o)=>{await _s(c,o);if(c!=='logs')logEv('save:'+c,kf(o))};
+DB.del=async(c,id)=>{await _d(c,id);logEv('delete:'+c,id)};
+DB.putSet=async o=>{await _p(o);logEv('settings','تحديث إعدادات')}}
+let C={};
+const load=async(...n)=>{for(const c of n)C[c]=await DB.list(c)};
+
+/* ===== الدخول ===== */
+$('#lmode').textContent=DEMO?'أدخل كلمة المرور':'الدخول للمالك بحساب جوجل فقط';
+$('#lstaff').onclick=()=>{const b=$('#lstaffbox');b.style.display=b.style.display==='none'?'grid':'none';if(DEMO)$('#le').hidden=true};
+if(DEMO){$('#lg').hidden=true;$('#lstaff').textContent='';$('#lstaffbox').style.display='grid';$('#le').hidden=true;$('#lstaffbox button').textContent='دخول'}
+let beepCtx=null;
+const enter=()=>{try{beepCtx=beepCtx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}$('#login').hidden=true;$('#app').hidden=false;buildNav();go();watchOrders();startLive()};
+async function afterAuth(u){
+  if(!OWNER_EMAIL)throw new Error('لازم تكتب إيميل المالك في OWNER_EMAIL داخل ملف اللوحة');
+  if(u.email&&u.email.toLowerCase()===OWNER_EMAIL.toLowerCase()&&u.emailVerified){ME={role:'owner',perms:{},uid:u.uid};logEv('login','دخول المالك');return enter()}
+  const s=await fs.collection('staff').doc(u.uid).get();
+  if(s.exists&&s.data().active===true){ME={role:'staff',perms:s.data().perms||{},uid:u.uid,name:s.data().name||u.email};logEv('login','دخول موظف: '+u.email);return enter()}
+  await au.signOut();throw new Error('هذا الحساب غير مصرح له بالدخول')}
+const lockCheck=()=>{const lk=S.get('lock',{n:0,until:0});if(Date.now()<lk.until){toast('محاولات كتير. جرّب بعد '+Math.ceil((lk.until-Date.now())/60000)+' دقيقة',1);return true}return false};
+const errMsg=err=>{const c=err&&err.code||'';const M={'auth/unauthorized-domain':'الدومين مش مضاف في Firebase: Authentication > Settings > Authorized domains','auth/operation-not-supported-in-this-environment':'افتح الصفحة من رابط https مرفوع على استضافة، مش من ملف على الموبايل/الجهاز','auth/popup-blocked':'المتصفح قفل نافذة جوجل: اسمح بالنوافذ المنبثقة وجرب تاني','auth/popup-closed-by-user':'قفلت نافذة جوجل قبل ما تكمل','auth/cancelled-popup-request':'اضغط الزر مرة واحدة بس','auth/operation-not-allowed':'تسجيل جوجل مش مفعّل: Authentication > Sign-in method > Google > Enable','auth/network-request-failed':'مشكلة إنترنت، جرب تاني','auth/invalid-api-key':'مفتاح Firebase غلط في ملف اللوحة','auth/internal-error':'خطأ داخلي من Firebase: تأكد من إعداد Google provider وإيميل الدعم','permission-denied':'قواعد Firestore مش منشورة أو مش بتسمح: انشر firestore-rules.txt'};if(c==='permission-denied'||/permission|insufficient/i.test(err&&err.message||''))return M['permission-denied']+' ['+(c||'permission-denied')+']';return (M[c]||err.message||'فشل الدخول')+(c?' ['+c+']':'')};
+const failLogin=err=>{const k=S.get('lock',{n:0,until:0});k.n++;if(k.n>=5){k.until=Date.now()+300000;k.n=0}S.set('lock',k);const f=S.get('failed_logins',[]);f.push(new Date().toISOString());S.set('failed_logins',f.slice(-50));toast(errMsg(err),1)};
+$('#lg').onclick=async()=>{if(lockCheck())return;try{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});const cr=await au.signInWithPopup(pr);await afterAuth(cr.user);S.set('lock',{n:0,until:0})}catch(err){if(au&&au.currentUser)au.signOut();failLogin(err)}};
+$('#lf').onsubmit=async e=>{e.preventDefault();if(lockCheck())return;const p=$('#lp').value;
+  try{
+    if(DEMO){if(p!==S.get('admin_pass',DEFAULT_PASS))throw new Error('كلمة المرور غير صحيحة');localStorage.setItem('mrvn_admin','1');S.set('lock',{n:0,until:0});return enter()}
+    const cr=await au.signInWithEmailAndPassword($('#le').value.trim(),p);await afterAuth(cr.user);S.set('lock',{n:0,until:0});
+  }catch(err){failLogin(err)}};
+const logout=async()=>{localStorage.removeItem('mrvn_admin');if(!DEMO)await au.signOut();location.reload()};
+
+/* ===== مودال ===== */
+const closeM=()=>$('#modal').hidden=true;
+$('#mx').onclick=$('#mcancel').onclick=closeM;
+function show(title,html){$('#mt').textContent=title;$('#mb').innerHTML=`<div class="det">${html}</div>`;$('#msave').hidden=true;$('#modal').hidden=false}
+function form(title,fields,d,save){
+  $('#mt').textContent=title;$('#msave').hidden=false;
+  $('#mb').innerHTML=fields.map(f=>{const v=d[f.k]??'';const n=`name="${f.k}"`;
+    const inp=f.t==='textarea'?`<textarea ${n} rows="3">${esc(v)}</textarea>`
+      :f.t==='select'?`<select ${n}>${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`
+      :f.t==='img'?`<textarea ${n} data-img rows="2" hidden>${esc(v)}</textarea><button type="button" class="btn g s" onclick="upl(this)">+ اختر صور من الجهاز</button><div class="pv"></div>`
+      :f.t==='check'?`<input type="checkbox" ${n} ${v?'checked':''}>`
+      :`<input ${n} type="${f.t||'text'}" value="${esc(v)}" ${f.ro?'readonly':''}>`;
+    return `<label class="f ${f.w?'w':''} ${f.t==='check'?'c':''}">${f.t==='check'?inp+f.l:f.l+inp}</label>`}).join('');
+  $('#modal').hidden=false;document.querySelectorAll('#mb textarea[data-img]').forEach(pv);
+  $('#msave').onclick=async()=>{const o={};
+    for(const f of fields){const e=$(`[name="${f.k}"]`,$('#mb'));o[f.k]=f.t==='check'?e.checked:f.t==='number'?Number(e.value||0):e.value.trim();if(f.req&&!o[f.k])return toast('أكمل الحقول المطلوبة',1)}
+    try{await save(o);closeM();go();toast('تم الحفظ')}catch(err){toast(err.message,1)}}}
+
+/* ===== رفع الصور من الجهاز ===== */
+const shrink=(file,max=800,q=.72,cap=230000)=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let qq=q,d=c.toDataURL('image/jpeg',qq);while(d.length>cap&&qq>.3){qq-=.1;d=c.toDataURL('image/jpeg',qq)}res(d)};im.onerror=()=>rej(new Error('ملف الصورة غير صالح'));im.src=u});
+window.pv=ta=>{const d=ta.parentElement.querySelector('.pv');if(d)d.innerHTML=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map((x,k)=>`<span style="position:relative;display:inline-block"><img src="${esc(x)}" alt=""><button type="button" onclick="rmImg(this,${k})" style="position:absolute;top:2px;inset-inline-end:2px;background:#c81e1e;color:#fff;border:0;border-radius:99px;width:22px;height:22px;cursor:pointer;line-height:1">×</button></span>`).join('')};
+window.rmImg=(b,k)=>{const ta=b.closest('label').querySelector('textarea');const l=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);l.splice(k,1);ta.value=l.join('\n');pv(ta)};
+window.upl=btn=>{const ta=btn.parentElement.querySelector('textarea'),i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
+  i.onchange=async()=>{if(!i.files.length)return;btn.disabled=true;btn.textContent='جارٍ المعالجة...';try{const u=await Promise.all([...i.files].map(f=>shrink(f)));const all=(ta.value.trim()?ta.value.trim()+'\n':'')+u.join('\n');if(all.length>880000){toast('الصور كبيرة على مستند واحد. قلل عدد الصور (الحد حوالي 4 صور)',1)}else{ta.value=all;pv(ta)}}catch(e){toast(e.message,1)}btn.disabled=false;btn.textContent='+ اختر صور من الجهاز'};i.click()};
+
+/* ===== التنقل ===== */
+const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['areas','مناطق التوصيل'],['coupons','الكوبونات'],['customers','العملاء'],['issues','المشكلات'],['chat','المحادثات'],['posts','المنشورات'],['notifs','الإشعارات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
+let NAV=NAVALL;
+const buildNav=()=>{NAV=NAVALL.filter(n=>vOK(n[0]));$('#nav').innerHTML=`<div class="brand">MRVN</div>`+NAV.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')+`<a class="out" onclick="logout()">خروج</a>`;
+  document.querySelectorAll('#nav a[data-v]').forEach(a=>a.onclick=()=>location.hash='#'+a.dataset.v);refreshBadge()};
+const cur=()=>location.hash.slice(1)||'dash';
+window.onhashchange=()=>{if(!$('#app').hidden)go()};
+async function go(){let v=cur();if(!vOK(v)){v='dash';location.hash='#dash'}try{seenMark(v);allBadges()}catch(e){}document.querySelectorAll('#nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  try{$('#main').innerHTML=await (V[v]||V.dash)();refreshBadge()}catch(e){console.error(e);$('#main').innerHTML=`<div class="empty">تعذّر تحميل البيانات: ${esc(e.message)}</div>`}}
+const head=(t,tools='')=>`<div class="head"><h2>${t}</h2><div class="tools">${tools}</div></div>`;
+const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="tw"><div class="empty">لا توجد بيانات بعد</div></div>`;
+window.flt=el=>{const q=el.value.toLowerCase();document.querySelectorAll('#main tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))};
+window.del=async(c,id)=>{if(!confirm('تأكيد الحذف؟ لا يمكن التراجع.'))return;await DB.del(c,id);go();toast('تم الحذف')};
+const ST={new:'جديد',processing:'قيد التجهيز',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغي'};
+const byDate=l=>l.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+
+/* ===== الصفحات ===== */
+const V={};
+V.dash=async()=>{await load('orders','products','users');
+  const ok=C.orders.filter(o=>o.status!=='cancelled');const low=C.products.filter(p=>(p.stock||0)<=5);
+  const card=(l,v)=>`<div class="card"><small>${l}</small><b>${v}</b></div>`;
+  const _nr=0;return head('الرئيسية','<a class="btn g" href="#security">الحماية</a>')+`<div class="cards">${card('الطلبات',C.orders.length)}${card('طلبات جديدة',C.orders.filter(o=>o.status==='new').length)}${card('الإيرادات',money(ok.reduce((s,o)=>s+(o.total||0),0)))}${card('المنتجات',C.products.length)}${card('العملاء',C.users.length)}</div>
+  <h3>آخر الطلبات</h3>${tbl(['الطلب','العميل','الإجمالي','الحالة'],byDate(C.orders).slice(0,5).map(o=>`<tr><td>#${esc(o._no||o.id)}</td><td>${esc(o.customer?.name)}</td><td>${money(o.total)}</td><td><span class="tag">${ST[o.status]||esc(o.status)}</span></td></tr>`))}
+  <h3>مخزون منخفض (5 أو أقل)</h3>${tbl(['المنتج','المخزون'],low.map(p=>`<tr><td>${esc(p.name?.ar)}</td><td>${p.stock||0}</td></tr>`))}`};
+
+/* المنتجات */
+const PF=()=>[
+ {k:'nameAr',l:'الاسم (عربي)',req:1},{k:'nameEn',l:'الاسم (English)'},{k:'nameTr',l:'الاسم (Türkçe)'},
+ {k:'descAr',l:'الوصف (عربي)',t:'textarea',w:1},{k:'descEn',l:'الوصف (English)',t:'textarea',w:1},{k:'descTr',l:'الوصف (Türkçe)',t:'textarea',w:1},
+ {k:'price',l:'السعر',t:'number',req:1},{k:'comparePrice',l:'السعر قبل الخصم (0 = بدون)',t:'number'},
+ {k:'category',l:'القسم',t:'select',o:C.categories.map(c=>[c.id,c.name?.ar||c.id])},
+ {k:'gender',l:'النوع',t:'select',o:[['men','رجالي'],['women','حريمي'],['kids','أطفال']]},
+ {k:'images',l:'صور المنتج (من معرض الجهاز)',t:'img',w:1},
+ {k:'colors',l:'الألوان (hex مفصولة بفاصلة)',w:1},{k:'sizes',l:'المقاسات (مفصولة بفاصلة)',w:1},
+ {k:'stock',l:'المخزون',t:'number'},{k:'sold',l:'المباع',t:'number'},
+ {k:'visible',l:'ظاهر في المتجر',t:'check'}];
+V.products=async()=>{await load('products','categories');
+  const rows=C.products.map(p=>`<tr><td><img src="${esc(p.images?.[0]||'')}" alt=""></td><td>${esc(p.name?.ar)}<br><small style="color:var(--mut)">${esc(p.name?.en||'')}</small></td><td>${money(p.price)}${p.comparePrice>p.price?`<br><small style="color:var(--mut);text-decoration:line-through">${money(p.comparePrice)}</small>`:''}</td><td>${esc(p.category)}</td><td>${p.stock||0}</td><td><input type="checkbox" ${p.visible!==false?'checked':''} onchange="togP('${sid(p.id)}',this.checked)"></td><td><div class="act"><button class="btn g s" onclick="editP('${sid(p.id)}')">تعديل</button><button class="btn d s" onclick="del('products','${sid(p.id)}')">حذف</button></div></td></tr>`);
+  return head('المنتجات',`<input placeholder="بحث..." oninput="flt(this)"><button class="btn" onclick="editP()">+ منتج جديد</button>`)+tbl(['','المنتج','السعر','القسم','المخزون','ظاهر',''],rows)};
+window.togP=async(id,v)=>{const p=C.products.find(x=>x.id===id);p.visible=v;await DB.save('products',p);toast(v?'المنتج ظاهر':'المنتج مخفي')};
+window.editP=id=>{const p=C.products.find(x=>x.id===id);
+  const d=p?{nameAr:p.name?.ar,nameEn:p.name?.en,nameTr:p.name?.tr,descAr:p.desc?.ar,descEn:p.desc?.en,descTr:p.desc?.tr,price:p.price,comparePrice:p.comparePrice||0,category:p.category,gender:p.gender,images:(p.images||[]).join('\n'),colors:(p.colors||[]).join(','),sizes:(p.sizes||[]).join(','),stock:p.stock,sold:p.sold,visible:p.visible!==false}:{price:0,comparePrice:0,stock:10,sold:0,visible:true,gender:'men',category:C.categories[0]?.id,colors:'#0a0a0a,#ffffff',sizes:'S,M,L,XL'};
+  const list=s=>s.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);
+  form(p?'تعديل منتج':'منتج جديد',PF(),d,o=>DB.save('products',{...(p||{}),id:p?.id||'p'+Date.now().toString(36),name:{ar:o.nameAr,en:o.nameEn||o.nameAr,tr:o.nameTr||''},desc:{ar:o.descAr,en:o.descEn||o.descAr,tr:o.descTr||''},price:o.price,comparePrice:o.comparePrice,category:o.category,gender:o.gender,images:o.images.split('\n').map(x=>x.trim()).filter(Boolean),colors:list(o.colors),sizes:list(o.sizes),stock:o.stock,sold:o.sold,visible:o.visible,createdAt:p?.createdAt||new Date().toISOString()}))};
+
+/* الأقسام */
+V.categories=async()=>{await load('categories');
+  return head('الأقسام',`<button class="btn" onclick="editC()">+ قسم جديد</button>`)+tbl(['','المعرّف','الاسم','الترتيب','ظاهر',''],C.categories.slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(c=>`<tr><td><img src="${esc(c.image||'')}" alt=""></td><td>${esc(c.id)}</td><td>${esc(c.name?.ar)} / ${esc(c.name?.en||'')}</td><td>${c.order||0}</td><td><input type="checkbox" ${c.visible!==false?'checked':''} onchange="togC('${sid(c.id)}',this.checked)"></td><td><div class="act"><button class="btn g s" onclick="editC('${sid(c.id)}')">تعديل</button><button class="btn d s" onclick="del('categories','${sid(c.id)}')">حذف</button></div></td></tr>`))};
+window.togC=async(id,v)=>{const c=C.categories.find(x=>x.id===id);c.visible=v;await DB.save('categories',c);toast(v?'القسم ظاهر':'القسم مخفي (ومنتجاته)')};
+window.editC=id=>{const c=C.categories.find(x=>x.id===id);
+  form(c?'تعديل قسم':'قسم جديد',[{k:'id',l:'المعرّف (إنجليزي بدون مسافات)',req:1,ro:!!c},{k:'ar',l:'الاسم (عربي)',req:1},{k:'en',l:'الاسم (English)'},{k:'tr',l:'الاسم (Türkçe)'},{k:'image',l:'صورة القسم',t:'img',w:1},{k:'order',l:'الترتيب',t:'number'}],
+  c?{id:c.id,ar:c.name?.ar,en:c.name?.en,tr:c.name?.tr,image:c.image,order:c.order}:{order:C.categories.length+1},
+  o=>{if(!c&&C.categories.some(x=>x.id===o.id))throw new Error('المعرّف مستخدم');return DB.save('categories',{id:o.id.replace(/\s+/g,'-'),name:{ar:o.ar,en:o.en||o.ar,tr:o.tr||''},image:o.image.split('\n')[0],order:o.order,visible:c?c.visible!==false:true})})};
+
+/* الطلبات */
+V.orders=async()=>{await load('orders');
+  return head('الطلبات',`<input placeholder="بحث برقم الطلب أو الاسم..." oninput="flt(this)">`)+tbl(['الطلب','العميل','الإجمالي','التاريخ','الحالة',''],byDate(C.orders).map(o=>`<tr><td>#${esc(o._no||o.id)}</td><td>${esc(o.customer?.name)}<br><small style="color:var(--mut)">${esc(o.customer?.phone)}</small>${contactBtns(o.customer?.phone)}${mapL(o)?`<br><a href="${esc(mapL(o))}" target="_blank" rel="noopener" style="font-weight:700">📍 الموقع على الخريطة</a>`:''}</td><td>${money(o.total)}</td><td>${fdate(o.createdAt)}</td><td><select onchange="setSt('${sid(o.id)}',this.value)">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===(o.status||'new')?'selected':''}>${v}</option>`).join('')}</select></td><td><div class="act"><button class="btn g s" onclick="viewO('${sid(o.id)}')">تفاصيل</button><button class="btn g s" onclick="printO('${sid(o.id)}')">طباعة</button><button class="btn g s" onclick="courierO('${sid(o.id)}')">${o.courier&&o.courier.phone?'🚚 '+esc(o.courier.name||'مندوب'):'🚚 مندوب'}</button><button class="btn d s" onclick="del('orders','${sid(o.id)}')">حذف</button></div></td></tr>`))};
+const waL=p=>'https://wa.me/'+String(p||'').replace(/\D/g,'');
+const contactBtns=p=>p?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn g s" href="tel:${esc(p)}">📞 اتصال</a><a class="btn g s" target="_blank" rel="noopener" href="${esc(waL(p))}">واتساب</a></div>`:'';
+const mapL=o=>o.location&&typeof o.location.lat==='number'&&typeof o.location.lng==='number'?'https://www.google.com/maps?q='+o.location.lat+','+o.location.lng:'';
+window.printO=async id=>{const o=C.orders.find(x=>x.id===id);if(!o)return;const c=o.customer||{};
+  const w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة',1);
+  let set={};try{set=await DB.getSet()}catch(e){}
+  const ok=Number(o.total)||0,st=ST[o.status||'new']||o.status||'',no=esc(o._no||o.id);
+  const colorTxt=i=>[i.size?('المقاس: '+esc(i.size)):'',i.color?('اللون: '+esc(i.color)):''].filter(Boolean).join(' · ');
+  const rows=(o.items||[]).map((i,k)=>`<tr><td class="c">${k+1}</td><td><b>${esc(i.name)}</b>${colorTxt(i)?`<div class="sm">${colorTxt(i)}</div>`:''}</td><td class="c">${+i.qty||0}</td><td class="n">${money(i.price)}</td><td class="n">${money((i.price||0)*(i.qty||0))}</td></tr>`).join('');
+  const cod=o.payment==='cod'||!o.payment;
+  let bcX=6,bcBars='<rect width="100%" height="46" fill="#fff"/>';String(o._no||o.id).split('').concat(['|']).forEach(ch=>{const n=ch.charCodeAt(0);for(let b=7;b>=0;b--){const w=((n>>b)&1)?3:1.5;bcBars+=`<rect x="${bcX}" y="0" width="${w}" height="46" fill="#000"/>`;bcX+=w+1.5}});const bcW=bcX+6;
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاتورة #${no}</title><style>
+  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tajawal,"Segoe UI",Arial,sans-serif;margin:0;padding:24px;color:#111;max-width:800px;margin-inline:auto;font-size:14px;line-height:1.7;background:#fff}
+  .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:3px solid #111}
+  .brand{font-size:34px;font-weight:800;letter-spacing:.35em;margin:0;line-height:1}.tag{color:#666;font-size:12px;margin-top:6px}
+  .inv{text-align:left}.inv .t{font-size:20px;font-weight:800}.inv .no{font-size:16px;font-weight:700;direction:ltr;display:inline-block}.inv small{color:#666;display:block}
+  .badge{display:inline-block;border:1px solid #111;border-radius:99px;padding:1px 12px;font-size:12px;font-weight:700;margin-top:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.box{border:1px solid #d6d6d6;border-radius:10px;padding:12px 14px}.box h3{margin:0 0 6px;font-size:13px;color:#555;font-weight:700;letter-spacing:.04em}
+  .box div{margin:2px 0}.lt{direction:ltr;unicode-bidi:embed;display:inline-block}
+  table{width:100%;border-collapse:collapse;margin:6px 0 14px}thead th{background:#111;color:#fff;padding:9px 8px;font-size:13px;text-align:right}thead th:first-child{border-radius:0 8px 0 0}thead th:last-child{border-radius:8px 0 0 0}
+  td{padding:10px 8px;border-bottom:1px solid #e4e4e4;vertical-align:top}.c{text-align:center;width:44px}.n{text-align:left;white-space:nowrap;width:110px}.sm{color:#666;font-size:12px}
+  .tot{margin-inline-start:auto;width:300px}.tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #ddd}.tot .g{font-size:18px;font-weight:800;border:0;border-top:2px solid #111;margin-top:6px;padding-top:10px}
+  .pay{margin:16px 0;border:2px solid #111;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}.pay b{font-size:20px}
+  .note{background:#f6f6f6;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13px}
+  .terms{border:1px solid #d6d6d6;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:12px;color:#444}.terms h4{margin:0 0 4px;font-size:13px;color:#111}.terms ol{margin:0;padding-inline-start:18px}
+  .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:34px 0 10px;text-align:center;font-size:12px;color:#555}.sig>div{flex:1}.sig .ln{border-top:1px solid #111;margin:0 12px 4px;height:38px;border-top:0;border-bottom:1px solid #111}
+  .sig .stamp{flex:0 0 110px;height:110px;border:3px double #888;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#888;font-weight:800;letter-spacing:.2em;transform:rotate(-8deg);font-size:16px}.sig .stamp small{letter-spacing:0;font-size:10px;font-weight:400}
+  .thx{margin:18px 0 6px;background:#111;color:#fff;border-radius:10px;padding:12px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.thx b{display:block;font-size:17px}.thx span{font-size:12px;opacity:.8}
+  .bc{text-align:center;margin:14px 0 0}.bc svg{display:block;margin:0 auto 2px;max-width:100%}.bc .lt{font-size:12px;letter-spacing:.15em;color:#333}
+  .ft{margin-top:22px;padding-top:14px;border-top:1px solid #ddd;text-align:center;color:#555;font-size:12px;line-height:1.9}.ft b{color:#111;font-size:14px}
+  .pb{margin-top:16px;text-align:center}button{padding:10px 26px;font-size:15px;border:0;background:#111;color:#fff;border-radius:8px;cursor:pointer;font-family:inherit}
+  @media print{.pb{display:none}body{padding:0}thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media(max-width:560px){.grid{grid-template-columns:1fr}.hd{flex-direction:column}.inv{text-align:right}.tot{width:100%}}
+  </style></head><body>
+  <div class="hd"><div><h1 class="brand">MRVN</h1><div class="tag">فاتورة طلب</div></div><div class="inv"><div class="t">فاتورة</div><div class="no">#${no}</div><small>التاريخ: ${fdate(o.createdAt)}</small><span class="badge">${esc(st)}</span></div></div>
+  <div class="grid"><div class="box"><h3>بيانات العميل</h3><div><b>${esc(c.name)}</b></div><div>الموبايل: <span class="lt">${esc(c.phone)}</span></div></div>
+  <div class="box"><h3>عنوان التوصيل</h3><div>${esc(c.gov)}${c.area?' - '+esc(c.area):''}</div><div>${esc(c.address)}</div>${mapL(o)?`<div class="sm">الموقع على الخريطة: <span class="lt">${esc(mapL(o))}</span></div>`:''}</div></div>
+  <table><thead><tr><th class="c">#</th><th>المنتج</th><th class="c">الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot"><div><span>مجموع المنتجات</span><span>${money(o.subtotal)}</span></div><div><span>التوصيل${c.area?' ('+esc(c.area)+')':''}</span><span>${Number(o.shipping)?money(o.shipping):'مجاني'}</span></div>${Number(o.discount)?`<div><span>الخصم${o.coupon?' (كود '+esc(o.coupon)+')':''}</span><span>- ${money(o.discount)}</span></div>`:''}<div class="g"><span>الإجمالي</span><span>${money(ok)}</span></div></div>
+  <div class="pay"><span>${cod?'طريقة الدفع: الدفع عند الاستلام':'طريقة الدفع: '+esc(o.payment)}</span>${cod?`<span>المطلوب دفعه للمندوب: <b>${money(ok)}</b></span>`:''}</div>
+  ${c.notes?`<div class="note"><b>ملاحظات العميل:</b> ${esc(c.notes)}</div>`:''}
+  <div class="terms"><h4>الشروط والأحكام</h4><ol><li>يرجى معاينة الطلب بحضور المندوب قبل الاستلام.</li><li>الاستبدال أو الاسترجاع خلال 14 يوما من الاستلام، والمنتج بحالته الأصلية وبكامل عبواته.</li><li>الفاتورة دي إثبات للشراء، احتفظ بيها.</li></ol></div>
+  <div class="sig"><div><div class="ln"></div>توقيع المستلم</div><div class="stamp">MRVN<small>ختم المتجر</small></div><div><div class="ln"></div>توقيع المندوب</div></div>
+  <div class="thx"><b>شكرا لتسوقك من MRVN</b><span>نتمنى تكون راضي عن طلبك</span></div>
+  <div class="bc"><svg xmlns="http://www.w3.org/2000/svg" width="260" height="46" viewBox="0 0 ${bcW} 46" preserveAspectRatio="none">${bcBars}</svg><div class="lt">${no}</div></div>
+  <div class="ft">${set.whatsapp?'واتساب: <span class="lt">'+esc(set.whatsapp)+'</span>':''}${set.whatsapp&&set.email?' · ':''}${set.email?'البريد: <span class="lt">'+esc(set.email)+'</span>':''}${set.whatsapp||set.email?'<br>':''}تم إصدار هذه الفاتورة بتاريخ ${fdate(Date.now())} · MRVN</div>
+  <div class="pb"><button onclick="print()">طباعة</button></div><script>setTimeout(function(){print()},500)<\/script></body></html>`);w.document.close()};
+window.pn=async(uid,title,body,link)=>{if(!uid||DEMO)return;try{await DB.save('notifications',{id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),to:uid,title:String(title).slice(0,100),body:String(body||'').slice(0,500),link:link||'',createdAt:new Date().toISOString()})}catch(e){console.warn('pn',e)}};
+window.courierO=id=>{const o=C.orders.find(x=>x.id===id);if(!o)return;const c=o.courier||{};
+  form('مندوب التوصيل - طلب #'+(o._no||o.id),[{k:'name',l:'اسم المندوب',req:1},{k:'phone',l:'رقم المندوب (مثال: 01012345678)',req:1}],{name:c.name||'',phone:c.phone||''},
+  async v=>{const ph=v.phone.replace(/[\s\-]/g,'');if(!/^\+?\d{8,15}$/.test(ph))throw new Error('رقم المندوب غير صحيح');o.courier={name:v.name.slice(0,80),phone:ph};await DB.save('orders',o);pn(o.userId,'تم تعيين مندوب لطلبك','المندوب: '+v.name+' - '+ph,'#/orders')})};
+window.setSt=async(id,s)=>{const o=C.orders.find(x=>x.id===id);const was=o.status;
+if(s==='cancelled'&&was!=='cancelled'&&o.stockMap&&!o.stockRestored){try{if(DEMO){const ps=S.get('products',[]);ps.forEach(p=>{if(o.stockMap[p.id])p.stock=(p.stock||0)+o.stockMap[p.id]});S.set('products',ps)}else{await fs.runTransaction(async tx=>{const ids=Object.keys(o.stockMap);const sn=[];for(const k of ids)sn.push(await tx.get(fs.collection('products').doc(k)));sn.forEach((x,i)=>{if(x.exists)tx.update(x.ref,{stock:(x.data().stock||0)+o.stockMap[ids[i]],lastOrder:o.id})});tx.update(fs.collection('orders').doc(o.id),{status:'cancelled',stockRestored:true})})}o.stockRestored=true;toast('تم إرجاع الكمية للمخزون')}catch(e){toast(e.message,1);return}}
+o.status=s;await DB.save('orders',o);if(s!=='new')pn(o.userId,'تحديث على طلبك #'+(o._no||o.id),'حالة الطلب: '+(ST[s]||s),'#/orders');toast('تم تحديث الحالة')};
+window.viewO=id=>{const o=C.orders.find(x=>x.id===id),c=o.customer||{};
+  show('طلب #'+(o._no||o.id),`<button class="btn g s" onclick="printO('${sid(o.id)}')" style="margin-bottom:10px">طباعة الفاتورة</button><br><b>${esc(c.name)}</b> · ${esc(c.phone)}${contactBtns(c.phone)}<br>${esc(c.gov)} - ${esc(c.area)}<br>${esc(c.address)}${c.notes?`<br><i>ملاحظات: ${esc(c.notes)}</i>`:''}${mapL(o)?`<br><a href="${esc(mapL(o))}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>فتح الموقع في الخرائط</a>${o.location?.note?`<br><b>توضيح الموقع:</b> ${esc(o.location.note)}`:''}`:''}${o.updatedAt?`<br><small style="color:var(--mut)">اتعدّل بواسطة العميل ${esc(fdate(o.updatedAt))}</small>`:''}<hr style="margin:10px 0;border:0;border-top:1px solid var(--line)">${(o.items||[]).map(i=>`${esc(i.name)} × ${+i.qty||0} — ${esc(i.size||'')} <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(i.color||'#ccc')};vertical-align:middle;border:1px solid var(--line)"></span> — ${money(i.price*i.qty)}`).join('<br>')}<hr style="margin:10px 0;border:0;border-top:1px solid var(--line)">المجموع: ${money(o.subtotal)}<br>الشحن: ${money(o.shipping)}<br>الخصم: ${money(o.discount)}${o.coupon?' ('+esc(o.coupon)+')':''}<br><b>الإجمالي: ${money(o.total)}</b><br>الدفع: ${o.payment==='cod'?'عند الاستلام':esc(o.payment)}`)};
+
+/* مناطق التوصيل */
+const EG_GOV=['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','الشرقية','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
+const nrm=t=>String(t||'').replace(/^\s*محافظة\s+/,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').toLowerCase();
+const unpriced=x=>x.fee===null||x.fee===undefined||x.fee==='';
+V.areas=async()=>{await load('delivery_areas');const L=C.delivery_areas.slice().sort((a,b)=>(a.order||0)-(b.order||0));const np=L.filter(unpriced).length;
+  return head('مناطق التوصيل (' +L.length+')','<button class="btn g" onclick="addEgypt()">إضافة كل محافظات مصر</button><button class="btn" onclick="editA()">+ منطقة جديدة</button>')+'<div class="card" style="padding:12px;margin-bottom:12px;line-height:1.8"><small>لو أضفت مناطق هنا، العميل يختار منطقته في الشراء ويتضاف سعر توصيلها على الإجمالي. لو مفيش مناطق، بيتطبق الشحن الثابت من الإعدادات. الشحن المجاني فوق مبلغ معين (من الإعدادات) لسه شغال.<br><b>المنطقة بدون سعر مش بتظهر للعميل</b> لحد ما تكتب لها سعر وتحفظ.</small></div>'
+  +`<div class="card" style="padding:12px;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>سعر موحد:</b><input id="bulkfee" type="number" min="0" placeholder="مثال: 60" style="width:110px"><button class="btn g s" onclick="bulkFee(false)">املأ اللي بدون سعر${np?' ('+np+')':''}</button><button class="btn g s" onclick="bulkFee(true)">املأ الكل</button><button class="btn" onclick="saveFees()">حفظ الأسعار</button><small style="color:var(--mut)">الأرقام بتتكتب في الخانات وبعدين اضغط "حفظ الأسعار".</small></div>`
+  +tbl(['المنطقة','سعر التوصيل (ج.م)','الحالة','الترتيب',''],L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><input type="number" min="0" data-fee="${esc(x.id)}" value="${unpriced(x)?'':esc(x.fee)}" placeholder="السعر" style="width:100px"></td><td>${unpriced(x)?'<span class="warn">بدون سعر (مخفية)</span>':x.active!==false?'✓ ظاهرة':'مخفية'}</td><td>${x.order||0}</td><td><div class="act"><button class="btn g s" onclick="editA('${sid(x.id)}')">تعديل</button><button class="btn d s" onclick="del('delivery_areas','${sid(x.id)}')">حذف</button></div></td></tr>`))};
+window.addEgypt=async()=>{await load('delivery_areas');const have=new Set(C.delivery_areas.map(x=>nrm(x.name)));const add=EG_GOV.filter(n=>!have.has(nrm(n)));
+  if(!add.length)return toast('كل المحافظات موجودة بالفعل');
+  if(!confirm('هيتضاف '+add.length+' محافظة بدون سعر (مخفية عن العميل لحد ما تكتب السعر). المناطق الموجودة عندك مش هتتغير. تكمل؟'))return;
+  try{let o=C.delivery_areas.reduce((m,x)=>Math.max(m,x.order||0),0);const t=Date.now().toString(36);for(const n of add){o++;await DB.save('delivery_areas',{id:'g'+t+o,name:n,fee:null,active:false,order:o,gov:true})}toast('تمت إضافة '+add.length+' محافظة. اكتب الأسعار واضغط حفظ');go()}catch(e){toast(e.message,1)}};
+window.bulkFee=all=>{const v=$('#bulkfee').value.trim();if(v===''||!(Number(v)>=0))return toast('اكتب السعر الموحد الأول',1);document.querySelectorAll('[data-fee]').forEach(i=>{if(all||i.value.trim()==='')i.value=v});toast('اتملت الخانات. اضغط حفظ الأسعار')};
+window.saveFees=async()=>{const ch=[];document.querySelectorAll('[data-fee]').forEach(i=>{const v=i.value.trim();if(v==='')return;const n=Number(v);if(!(n>=0))return;const x=C.delivery_areas.find(y=>y.id===i.dataset.fee);if(!x)return;if(unpriced(x)){ch.push({...x,fee:n,active:true})}else if(Number(x.fee)!==n){ch.push({...x,fee:n})}});
+  if(!ch.length)return toast('مفيش أسعار جديدة للحفظ');
+  try{for(const a of ch)await DB.save('delivery_areas',a);toast('تم حفظ '+ch.length+' سعر');go()}catch(e){toast(e.message,1)}};
+window.editA=id=>{const x=C.delivery_areas.find(y=>y.id===id);
+  form(x?'تعديل منطقة':'منطقة جديدة',[{k:'name',l:'اسم المنطقة',req:1},{k:'nameEn',l:'اسم المنطقة (English) اختياري'},{k:'nameTr',l:'اسم المنطقة (Türkçe) اختياري'},{k:'fee',l:'سعر التوصيل',t:'number',req:1},{k:'order',l:'الترتيب',t:'number'},{k:'active',l:'مفعّلة',t:'check'}],x?{name:x.name,nameEn:x.nameEn||'',nameTr:x.nameTr||'',fee:x.fee,order:x.order||0,active:x.active!==false}:{fee:50,order:(C.delivery_areas.length+1),active:true},
+  o=>{if(!(o.fee>=0))throw new Error('السعر لازم يكون رقم');if(x&&unpriced(x)&&o.fee===0)o.fee=null;if(!x&&C.delivery_areas.some(y=>y.name===o.name))throw new Error('المنطقة موجودة بالفعل');return DB.save('delivery_areas',{...(x||{}),id:x?.id||'a'+Date.now().toString(36),name:o.name,nameEn:o.nameEn||'',nameTr:o.nameTr||'',fee:o.fee,order:o.order,active:(o.fee===null?false:o.active)})})};
+
+/* الكوبونات */
+V.coupons=async()=>{await load('coupons');
+  return head('الكوبونات',`<button class="btn" onclick="editK()">+ كوبون جديد</button>`)+tbl(['الكود','النوع','القيمة','مفعّل',''],C.coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==='percent'?'نسبة %':'مبلغ ثابت'}</td><td>${c.value}</td><td>${c.active?'✓':'—'}</td><td><div class="act"><button class="btn g s" onclick="editK('${sid(c.id)}')">تعديل</button><button class="btn d s" onclick="del('coupons','${sid(c.id)}')">حذف</button></div></td></tr>`))};
+window.editK=id=>{const c=C.coupons.find(x=>x.id===id);
+  form(c?'تعديل كوبون':'كوبون جديد',[{k:'code',l:'الكود',req:1,ro:!!c},{k:'type',l:'النوع',t:'select',o:[['percent','نسبة %'],['fixed','مبلغ ثابت']]},{k:'value',l:'القيمة',t:'number',req:1},{k:'active',l:'مفعّل',t:'check'}],c||{type:'percent',value:10,active:true},
+  o=>{o.code=o.code.toUpperCase();return DB.save('coupons',{...(c||{}),...o,id:o.code,startsAt:c?.startsAt||null,endsAt:c?.endsAt||null})})};
+
+/* العملاء والرسائل */
+V.customers=async()=>{await load('users','orders');
+  return head('العملاء ('+C.users.length+')','<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','البريد','الهاتف','الطلبات','الحالة',''],C.users.map(u=>{const n=C.orders.filter(o=>o.userId===(u.uid||u.id)).length;return `<tr><td>${esc(u.name)}${u.verified?' <span title="موثق" style="color:#1d88e0">✔ موثق</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}${contactBtns(u.phone)}</td><td>${n}</td><td>${u.blocked?'<span class="warn">موقوف</span>':'نشط'}</td><td>${ME.role==='owner'?`<div class="act"><button class="btn g s" onclick="verU('${sid(u.id)}',${u.verified?'false':'true'})">${u.verified?'إلغاء التوثيق':'توثيق ✔'}</button><button class="btn ${u.blocked?'g':'d'} s" onclick="blockU('${sid(u.id)}',${u.blocked?'false':'true'})">${u.blocked?'فك الإيقاف':'إيقاف الطلب'}</button><button class="btn g s" onclick="pushU('${sid(u.uid||u.id)}')">إشعار 🔔</button><button class="btn d s" onclick="del('users','${sid(u.id)}')">حذف</button></div>`:''}</td></tr>`}))};
+window.verU=async(id,v)=>{if(!confirm(v?'توثيق هذا الحساب (شارة التوثيق جنب اسمه في التعليقات)؟':'إلغاء التوثيق؟'))return;try{await fs.collection('users').doc(id).set({verified:v},{merge:true});const q=await fs.collection('post_replies').where('userId','==',id).get();for(let i=0;i<q.docs.length;i+=400){const b=fs.batch();q.docs.slice(i,i+400).forEach(d=>b.update(d.ref,{verified:v}));await b.commit()}logEv(v?'verify':'unverify',id);toast(v?'تم التوثيق':'تم إلغاء التوثيق')}catch(e){toast(e.message,1)}};
+window.blockU=async(id,b)=>{if(!confirm(b?'إيقاف هذا العميل عن عمل طلبات؟':'فك الإيقاف؟'))return;try{await fs.collection('users').doc(id).set(b?{blocked:true,blockedAt:new Date().toISOString(),blockedReason:'يدوي'}:{blocked:false,unblockedAt:new Date().toISOString()},{merge:true});logEv(b?'block':'unblock',id);toast(b?'تم الإيقاف':'تم فك الإيقاف')}catch(e){toast(e.message,1)}};
+window.autoBlock=async()=>{if(DEMO||ME.role!=='owner')return;const now=Date.now(),cnt={};(LIVE.orders||[]).forEach(o=>{if(o.status==='cancelled'||!o.userId)return;if(now-new Date(o.createdAt||0)>=864e5)return;const u=(LIVE.users||[]).find(x=>x.id===o.userId);if(u&&u.unblockedAt&&new Date(o.createdAt||0)<new Date(u.unblockedAt))return;cnt[o.userId]=(cnt[o.userId]||0)+1});
+  for(const [uid,n] of Object.entries(cnt)){if(n<=5)continue;const u=(LIVE.users||[]).find(x=>x.id===uid);if(!u||u.blocked)continue;try{await fs.collection('users').doc(uid).set({blocked:true,blockedAt:new Date().toISOString(),blockedReason:'أكثر من 5 طلبات في 24 ساعة'},{merge:true});logEv('autoblock',uid+' ('+n+' طلبات)');toast('تم إيقاف عميل تلقائيا: '+(u.name||uid)+' ('+n+' طلبات في 24 ساعة)')}catch(e){console.warn('autoblock',e.code)}}};
+window.setRole=async(id,r)=>{const u=C.users.find(x=>x.id===id);u.role=r;await DB.save('users',u);toast('تم تغيير الدور')};
+V.messages=async()=>{await load('contact_messages');
+  return head('الرسائل')+tbl(['الاسم','البريد','الرسالة','التاريخ',''],byDate(C.contact_messages).map(m=>`<tr><td>${esc(m.name)}</td><td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td style="min-width:220px">${esc(m.message)}</td><td>${fdate(m.createdAt)}</td><td><button class="btn d s" onclick="del('contact_messages','${sid(m.id||m.createdAt)}')">حذف</button></td></tr>`))};
+
+/* ===== المشكلات / البلاغات ===== */
+const issuesView=async(title,isC)=>{await load('issues');const L=C.issues.slice();
+  return head(title,'<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الموبايل','المشكلة','التاريخ','الحالة',''],byDate(L).map(i=>`<tr><td>${esc(i.name)}${i.kind==='contact'?'<br><small>اتصل بنا</small>':''}</td><td>${i.phone?`<a href="tel:${esc(i.phone)}">${esc(i.phone)}</a><br><a target="_blank" rel="noopener" href="https://wa.me/${esc(String(i.phone).replace(/\D/g,''))}">واتساب</a>`:''}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:''}</td><td style="min-width:220px">${esc(i.message)}</td><td>${fdate(i.createdAt)}</td><td><select onchange="setIssue('${sid(i.id)}',this.value)"><option value="new" ${i.status!=='resolved'?'selected':''}>جديد</option><option value="resolved" ${i.status==='resolved'?'selected':''}>تم الحل</option></select></td><td><button class="btn d s" onclick="delIssue('${sid(i.id)}')">حذف</button></td></tr>`))};
+V.issues=()=>issuesView('المشكلات والبلاغات',false);
+window.setIssue=async(id,st)=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();const i=C.issues.find(x=>x.id===id);i.status=st;if(st==='resolved')i.resolvedAt=new Date().toISOString();await DB.save('issues',i);refreshBadge();toast('تم التحديث')};
+window.delIssue=async id=>{if(!confirm('حذف البلاغ؟'))return;await DB.del('issues',id);refreshBadge();go();toast('تم الحذف')};
+function refreshBadge(){allBadges()}
+
+
+/* ===== شارات الأرقام في القائمة الجانبية ===== */
+const SEENK=v=>'mrvn_adm_seen_'+v;
+const seenT=v=>+localStorage.getItem(SEENK(v))||0;
+const SEEN_VIEWS=['orders','issues','contact','replies','customers'];
+window.seenMark=v=>{if(SEEN_VIEWS.includes(v))localStorage.setItem(SEENK(v),String(Date.now()));if(v==='issues')localStorage.setItem(SEENK('contact'),String(Date.now()))};
+const cntNew=(l,v,fb)=>{const t=seenT(v);return (l||[]).filter(x=>t?new Date(x.createdAt||0).getTime()>t:fb(x)).length};
+window.badgeCounts=()=>{const m={};
+  if(can('orders'))m.orders=cntNew(LIVE.orders,'orders',o=>(o.status||'new')==='new');
+  if(can('chat'))m.chat=(LIVE.chats||[]).filter(x=>x.unreadAdmin).length;
+  if(can('messages')){m.issues=cntNew(LIVE.issues,'issues',x=>x.status!=='resolved');m.contact=cntNew(LIVE.contact_messages,'contact',x=>!x.read&&x.status!=='resolved')}
+  if(can('posts'))m.replies=cntNew((LIVE.post_replies||[]).filter(r=>!(r.ownerReply&&r.ownerReply.text)),'replies',()=>false);
+  if(can('customers'))m.customers=cntNew(LIVE.users,'customers',()=>false);
+  return m};
+const LBL={orders:'طلب جديد',chat:'محادثة جديدة',issues:'بلاغ',replies:'تعليق جديد',customers:'عميل جديد'};
+window.allBadges=()=>{const m=badgeCounts();let tot=0;
+  document.querySelectorAll('#nav a[data-v]').forEach(a=>{const v=a.dataset.v;a.querySelectorAll('.bdg,.cnt').forEach(x=>x.remove());const n=m[v]||0;
+    if(v==='customers'&&can('customers')&&LIVE.users)a.insertAdjacentHTML('beforeend',`<span class="cnt" style="color:var(--mut);font-size:11px;margin-inline-start:6px">(${LIVE.users.length})</span>`);
+    if(n){tot+=n;a.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n>99?'99+':n}</span>`)}});
+  try{document.title=(tot?'('+tot+') ':'')+document.title.replace(/^\(\d+\)\s*/,'')}catch(e){}};
+window.openSummary=()=>{const m=badgeCounts();const p=Object.keys(LBL).filter(k=>m[k]).map(k=>m[k]+' '+LBL[k]);if(p.length)toast('عندك: '+p.join(' · '))};
+
+/* ===== تحديث لحظي (onSnapshot) ===== */
+let _lv=0,_lt=null;
+const LIVEP={orders:'orders',chats:'chat',delivery_areas:'orders',products:'products',categories:'products',coupons:'products',users:'customers',contact_messages:'messages',issues:'messages',posts:'posts',notifications:'posts',post_replies:'posts',post_likes:'posts',staff:'owner',logs:'owner'};
+const liveRefresh=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{refreshBadge();const m=$('#modal'),ae=document.activeElement;
+  if(m&&!m.hidden)return;if(ae&&ae.closest&&ae.closest('#main')&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;if(!$('#app').hidden){if(cur()==='chat'&&window.drawChatList){drawChatList();chatBadge()}else{go();chatBadge()}}},120)};
+function startLive(){if(DEMO||_lv)return;_lv=1;['replies','customers'].forEach(v=>{if(!seenT(v))localStorage.setItem(SEENK(v),String(Date.now()))});setTimeout(()=>{try{openSummary()}catch(e){}},3500);
+  Object.entries(LIVEP).forEach(([c,p])=>{if(!(p==='owner'?ME.role==='owner':can(p)))return;let first=true;
+    fs.collection(c).onSnapshot(s=>{LIVE[c]=s.docs.map(d=>({...d.data(),id:d.id,_no:d.data().id}));try{allBadges()}catch(e){}if(c==='orders'||c==='users')setTimeout(()=>autoBlock(),300);if(c==='chats'){setTimeout(chatBadge,200);if(!first)s.docChanges().forEach(ch=>{if(ch.type!=='removed'&&ch.doc.data().unreadAdmin&&ch.doc.metadata.hasPendingWrites===false){try{beep()}catch(e){}}})}if(first){first=false;return}liveRefresh()},e=>{console.warn('live '+c,e.code);delete LIVE[c]})})}
+/* ===== المحادثات مع العملاء ===== */
+let CHATU=null,_cu=null;
+window.chatBadge=()=>{allBadges();return;if(!can('chat'))return;const n=(LIVE.chats||[]).filter(x=>x.unreadAdmin).length;const el=document.querySelector('#nav a[data-v="chat"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}};
+V.chat=async()=>{await load('chats');setTimeout(()=>{drawChatList();attachThread()},0);
+  return head('المحادثات مع العملاء')+`<div style="display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;align-items:start" class="chatgrid"><div id="clist" class="card" style="padding:0;max-height:70vh;overflow:auto"></div><div id="cthread" class="card" style="padding:12px"></div></div><style>@media(max-width:760px){.chatgrid{grid-template-columns:1fr!important}}</style>`};
+window.drawChatList=()=>{const el=document.getElementById('clist');if(!el)return;const L=(LIVE.chats||C.chats||[]).slice().sort((a,b)=>new Date(b.lastAt||0)-new Date(a.lastAt||0));
+  el.innerHTML=L.length?L.map(c=>`<div onclick="openChat('${sid(c.id)}')" style="padding:12px;border-bottom:1px solid var(--line);cursor:pointer;${c.id===CHATU?'background:#eef5fd':''}"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(c.name||'عميل')}</b>${c.unreadAdmin?'<span style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px">جديد</span>':''}</div><small style="color:var(--mut)">${esc(c.lastMessage||'')}</small><br><small style="color:var(--mut)">${fdate(c.lastAt)}</small></div>`).join(''):'<div class="empty">لا توجد محادثات بعد</div>'};
+window.openChat=uid=>{CHATU=uid;drawChatList();attachThread()};
+window.attachThread=()=>{if(_cu){_cu();_cu=null}const th=document.getElementById('cthread');if(!th)return;
+  if(!CHATU){th.innerHTML='<div class="empty">اختر محادثة من القائمة</div>';return}
+  const c=(LIVE.chats||[]).find(x=>x.id===CHATU)||{},u=(LIVE.users||[]).find(x=>x.id===CHATU)||{};
+  th.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px"><b>${esc(c.name||u.name||'عميل')}</b><span>${esc(u.phone||'')}${contactBtns(u.phone)}</span></div><div id="cmsgs" style="height:48vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)"></div><form onsubmit="return sendChat(event)" style="display:flex;gap:8px;margin-top:10px"><input id="cin" maxlength="1000" autocomplete="off" placeholder="اكتب الرد..." style="flex:1"><button class="btn" type="submit">إرسال</button></form>`;
+  const ref=fs.collection('chats').doc(CHATU);
+  _cu=ref.collection('messages').orderBy('createdAt').onSnapshot(s=>{const el=document.getElementById('cmsgs');if(!el)return;el.innerHTML=s.docs.map(d=>{const m=d.data(),st=m.from==='staff';return `<div style="max-width:82%;align-self:${st?'flex-start':'flex-end'};background:${st?'#0a0a0a':'#fff'};color:${st?'#fff':'#111'};border:1px solid ${st?'#0a0a0a':'#ddd'};border-radius:12px;padding:8px 12px;white-space:pre-wrap;word-break:break-word">${esc(m.text)}<br><small style="opacity:.6">${st?esc(m.by||'خدمة العملاء')+' · ':''}${fdate(m.createdAt)}</small></div>`}).join('');el.scrollTop=el.scrollHeight;
+    const cur2=(LIVE.chats||[]).find(x=>x.id===CHATU);if(cur2&&cur2.unreadAdmin)ref.set({unreadAdmin:false},{merge:true}).catch(()=>{})},e=>{const el=document.getElementById('cmsgs');if(el)el.innerHTML='<div class="empty">تعذر تحميل الرسائل ('+esc(e.code||'')+'). انشر القواعد الجديدة.</div>'})};
+window.sendChat=async ev=>{ev.preventDefault();const i=document.getElementById('cin'),t=i.value.trim();if(!t||!CHATU)return false;i.value='';const now=new Date().toISOString();
+  try{const ref=fs.collection('chats').doc(CHATU),b=fs.batch();b.set(ref,{lastMessage:('الرد: '+t).slice(0,200),lastAt:now,unreadUser:true,unreadAdmin:false},{merge:true});b.set(ref.collection('messages').doc(),{from:'staff',text:t.slice(0,1000),by:au.currentUser?au.currentUser.email:'',createdAt:now});await b.commit();pn(CHATU,'خدمة العملاء ردت عليك',t.slice(0,120),'#/chat')}catch(e){i.value=t;toast('تعذر الإرسال: '+(e.code||e.message),1)}return false};
+/* ===== تنبيه الطلبات الجديدة (داخل اللوحة، مجاني) ===== */
+let _wo=null;
+const beep=()=>{try{const c=beepCtx;if(!c)return;[880,1100,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.18+.16);o.start(c.currentTime+i*.18);o.stop(c.currentTime+i*.18+.17)})}catch(e){}};
+const notifyOrder=o=>{beep();toast('طلب جديد '+(o?.customer?.name?('من '+o.customer.name):'')+(o?.total?(' · '+money(o.total)):''));try{if('Notification' in window&&Notification.permission==='granted')new Notification('طلب جديد في MRVN',{body:(o?.customer?.name||'')+' · '+money(o?.total||0)})}catch(e){}if(cur()==='orders'||cur()==='dash')go()};
+function watchOrders(){if(!can('orders')||_wo)return;_wo=1;try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  if(DEMO){window.addEventListener('storage',e=>{if(e.key==='mrvn_orders'){try{const n=JSON.parse(e.newValue||'[]'),o=JSON.parse(e.oldValue||'[]');if(n.length>o.length)notifyOrder(n[n.length-1])}catch(x){}}});return}
+  let first=true;fs.collection('orders').onSnapshot(s=>{if(first){first=false;return}s.docChanges().forEach(ch=>{if(ch.type==='added')notifyOrder(ch.doc.data())})},e=>console.warn('orders watch',e))}
+
+/* ===== الموظفين والصلاحيات ===== */
+const PERMS=[['chat','المحادثات مع العملاء'],['orders','الطلبات'],['products','المنتجات والأقسام والكوبونات'],['posts','المنشورات والتعليقات'],['messages','الرسائل'],['customers','العملاء']];
+V.staff=async()=>{if(DEMO)return head('الموظفين')+'<div class="empty">إضافة موظفين تحتاج ربط Firebase.</div>';
+  await load('staff');
+  return head('الموظفين','<button class="btn" onclick="addStaff()">+ موظف جديد</button>')+tbl(['الاسم','الإيميل','الصلاحيات','نشط',''],C.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${(PERMS.every(p=>s.perms?.[p[0]])?'تحكم كامل':PERMS.filter(p=>s.perms?.[p[0]]).map(p=>p[1]).join('، '))||'—'}</td><td>${s.active?'✓':'موقوف'}</td><td><div class="act"><button class="btn g s" onclick="editStaff('${sid(s.id)}')">تعديل</button><button class="btn d s" onclick="delStaff('${sid(s.id)}')">حذف</button></div></td></tr>`))};
+const permFields=()=>[{k:'p_all',l:'تحكم كامل (كل حاجة ما عدا الإعدادات والأمان والموظفين والمحتوى)',t:'check',w:1},...PERMS.map(p=>({k:'p_'+p[0],l:p[1],t:'check'}))];
+const permsOf=o=>Object.fromEntries(PERMS.map(p=>[p[0],!!(o.p_all||o['p_'+p[0]])]));
+window.addStaff=()=>form('موظف جديد',[{k:'name',l:'الاسم',req:1},{k:'email',l:'الإيميل',t:'email',req:1},{k:'password',l:'كلمة المرور (8 أحرف على الأقل)',req:1},...permFields()],{},async o=>{
+  if(o.password.length<8)throw new Error('كلمة المرور 8 أحرف على الأقل');
+  {const em=o.email.trim().toLowerCase();if(!/^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(em)||/@(mailinator|yopmail|guerrillamail|tempmail|10minutemail|trashmail|example|test)\./.test(em))throw new Error('اكتب إيميل حقيقي')}
+  let sec;try{sec=firebase.apps.find(x=>x.name==='sec')||firebase.initializeApp(CFG,'sec');
+    const cr=await sec.auth().createUserWithEmailAndPassword(o.email.trim(),o.password);const uid=cr.user.uid;await sec.auth().signOut();
+    await fs.collection('staff').doc(uid).set({name:o.name,email:o.email.trim().toLowerCase(),perms:permsOf(o),active:true,createdAt:new Date().toISOString()});logEv('staff-add',o.email)}
+  catch(e){if(e.code==='auth/email-already-in-use')throw new Error('الإيميل ده مسجل قبل كده');if(e.code==='auth/operation-not-allowed')throw new Error('فعّل Email/Password في Firebase Authentication');throw e}});
+window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلاحيات '+s.name,[{k:'name',l:'الاسم',req:1},...permFields(),{k:'active',l:'نشط (يقدر يدخل)',t:'check'}],{name:s.name,active:s.active,...Object.fromEntries(PERMS.map(p=>['p_'+p[0],!!s.perms?.[p[0]]]))},async o=>{await fs.collection('staff').doc(id).set({...s,id:undefined,name:o.name,perms:permsOf(o),active:o.active},{merge:true});logEv('staff-edit',s.email)})};
+window.delStaff=async id=>{const s=C.staff.find(x=>x.id===id);if(!confirm('حذف صلاحيات '+s.email+'؟ (حسابه يفضل في Firebase Authentication ومش هيقدر يدخل اللوحة)'))return;await fs.collection('staff').doc(id).delete();logEv('staff-del',s.email);go();toast('تم الحذف')};
+
+/* المنشورات */
+V.posts=async()=>{await load('posts','post_likes','post_replies','products');
+  return head('المنشورات',`<button class="btn" onclick="editPost()">+ منشور جديد</button>`)+tbl(['','النص','إعجابات','تعليقات','التاريخ',''],byDate(C.posts).map(p=>`<tr><td>${p.images?.[0]?`<img src="${esc(p.images[0])}" alt="">`:''}</td><td style="min-width:220px">${p.pinned?'<b>📌 مثبّت</b> ':''}${esc((p.text||'').slice(0,120))}${p.offerEnd?'<br><small style="color:var(--mut)">عرض ينتهي: '+esc(new Date(p.offerEnd).toLocaleString('ar-EG'))+'</small>':''}</td><td>${C.post_likes.filter(l=>l.postId===p.id).length}</td><td>${C.post_replies.filter(r=>r.postId===p.id).length}</td><td>${fdate(p.createdAt)}</td><td><div class="act"><button class="btn g s" onclick="editPost('${sid(p.id)}')">تعديل</button><button class="btn d s" onclick="del('posts','${sid(p.id)}')">حذف</button></div></td></tr>`))};
+window.editPost=id=>{const p=C.posts.find(x=>x.id===id);
+  const loc=v=>{if(!v)return '';const d=new Date(v);if(isNaN(d))return '';d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+  form(p?'تعديل منشور':'منشور جديد',[{k:'text',l:'نص المنشور (عربي)',t:'textarea',w:1},{k:'textEn',l:'نص المنشور (English)',t:'textarea',w:1},{k:'textTr',l:'نص المنشور (Türkçe)',t:'textarea',w:1},{k:'images',l:'الصور',t:'img',w:1},{k:'pinned',l:'تثبيت المنشور في الأعلى',t:'check',w:1},{k:'productId',l:'زر اشتري الآن يفتح المنتج',t:'select',o:[['','بدون زر شراء']].concat(C.products.map(x=>[x.id,(x.name&&x.name.ar)||x.id])),w:1},{k:'offerBadge',l:'شارة العرض (مثال: خصم 30%) اختياري'},{k:'offerBadgeEn',l:'شارة العرض (English)'},{k:'offerBadgeTr',l:'شارة العرض (Türkçe)'},{k:'offerEnd',l:'ينتهي العرض في (عدّاد تنازلي) اختياري',t:'datetime-local'}],p?{text:p.text,textEn:p.textEn||'',textTr:p.textTr||'',offerBadgeEn:p.offerBadgeEn||'',offerBadgeTr:p.offerBadgeTr||'',images:(p.images||[]).join('\n'),pinned:!!p.pinned,productId:p.productId||'',offerBadge:p.offerBadge||'',offerEnd:loc(p.offerEnd)}:{},
+  o=>{const im=o.images.split('\n').map(x=>x.trim()).filter(Boolean);if(!o.text&&!im.length)throw new Error('اكتب نصاً أو أضف صورة');let end='';if(o.offerEnd){const d=new Date(o.offerEnd);if(isNaN(d))throw new Error('تاريخ العرض غير صحيح');end=d.toISOString()}return DB.save('posts',{...(p||{}),id:p?.id||'po'+Date.now().toString(36),text:o.text,textEn:o.textEn||'',textTr:o.textTr||'',offerBadgeEn:o.offerBadgeEn||'',offerBadgeTr:o.offerBadgeTr||'',images:im,pinned:!!o.pinned,productId:o.productId||'',offerBadge:o.offerBadge||'',offerEnd:end,createdAt:p?.createdAt||new Date().toISOString()})})};
+/* الإشعارات */
+V.notifs=async()=>{await load('notifications','products','users');
+  return (window.__pushCard?window.__pushCard():'')+head('الإشعارات',`<div class="act">${ME.role==='owner'?'<button class="btn" onclick="newNotif()">+ إشعار لكل العملاء (المالك فقط)</button>':''}<button class="btn g" onclick="newNotifOne()">+ إشعار خاص لعميل (بالإيميل)</button></div>`)+`<div class="card" style="padding:12px;margin-bottom:12px;font-size:13px;color:var(--mut)">الإشعارات الخاصة بتتبعت تلقائي لكل عميل لوحده (استلام الطلب، تغيير حالته، رد خدمة العملاء). الإشعار العام للمالك بس. الإشعار بيظهر للعميل جوه المتجر (جرس فوق) ويطلع له تنبيه لما يفتح المتجر. مش بيوصل والتطبيق مقفول تماما.</div>`+tbl(['العنوان','لمين','الرسالة','التاريخ',''],byDate(C.notifications).map(n=>`<tr><td><b>${esc(n.title)}</b></td><td>${n.to==='all'?'كل العملاء':'خاص: '+esc(((C.users||[]).find(u=>(u.uid||u.id)===n.to)||{}).email||'عميل واحد')}</td><td style="min-width:220px">${esc((n.body||'').slice(0,160))}</td><td>${fdate(n.createdAt)}</td><td><button class="btn d s" onclick="del('notifications','${sid(n.id)}')">حذف</button></td></tr>`))};
+window.newNotifOne=()=>form('إشعار خاص لعميل',[{k:'email',l:'بريد العميل (اكتبه كما هو مسجل)',req:1,w:1},{k:'title',l:'العنوان',req:1,w:1},{k:'body',l:'الرسالة',t:'textarea',w:1},{k:'productId',l:'يفتح منتج (اختياري)',t:'select',o:[['','بدون رابط']].concat((C.products||[]).map(x=>[x.id,(x.name&&x.name.ar)||x.id])),w:1}],{},
+  async o=>{const em=o.email.toLowerCase();const u=(C.users||[]).find(x=>String(x.email||'').trim().toLowerCase()===em);if(!u)throw new Error('مفيش عميل مسجل بالإيميل ده');
+  await DB.save('notifications',{id:'n'+Date.now().toString(36),title:o.title.slice(0,100),body:(o.body||'').slice(0,500),link:o.productId?'#/product/'+o.productId:'',to:u.uid||u.id,createdAt:new Date().toISOString()})});
+window.newNotif=()=>ME.role!=='owner'?toast('الإشعار العام للمالك فقط',1):form('إشعار جديد',[{k:'title',l:'العنوان',req:1,w:1},{k:'body',l:'الرسالة',t:'textarea',w:1},{k:'productId',l:'يفتح منتج (اختياري)',t:'select',o:[['','بدون رابط']].concat((C.products||[]).map(x=>[x.id,(x.name&&x.name.ar)||x.id])),w:1}],{},
+  o=>DB.save('notifications',{id:'n'+Date.now().toString(36),title:o.title.slice(0,100),body:(o.body||'').slice(0,500),link:o.productId?'#/product/'+o.productId:'',to:'all',createdAt:new Date().toISOString()}));
+/* التعليقات */
+V.replies=async()=>{await load('post_replies','posts','reply_contacts');
+  const pt=id=>(C.posts.find(p=>p.id===id)?.text||'').slice(0,40);const ct=id=>C.reply_contacts.find(c=>c.replyId===id);
+  return head('التعليقات على المنشورات','<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الرد','الموبايل','المنشور','التاريخ',''],byDate(C.post_replies).map(r=>{const c=ct(r.id);return `<tr><td>${esc(r.name)}</td><td style="min-width:200px">${esc(r.text)}${r.ownerReply&&r.ownerReply.text?`<div style="margin-top:6px;padding:6px 8px;border-inline-start:3px solid #1d88e0;background:#f3f8fd"><small>ردك:</small> ${esc(r.ownerReply.text)}</div>`:''}</td><td>${c?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.phone).replace(/\D/g,''))}">واتساب</a>`:'—'}</td><td><small>${esc(pt(r.postId))}</small></td><td>${fdate(r.createdAt)}</td><td><button class="btn g s" onclick="ownerRep('${sid(r.id)}')">${r.ownerReply&&r.ownerReply.text?'تعديل الرد':'رد'}</button> <button class="btn d s" onclick="delRep('${sid(r.id)}')">حذف</button></td></tr>`}))};
+window.ownerRep=id=>{const r=C.post_replies.find(x=>x.id===id);if(!r)return;form('الرد على '+r.name,[{k:'text',l:'ردك (يظهر تحت التعليق بشارة التوثيق، اتركه فاضي لحذف الرد)',t:'textarea',w:1}],{text:r.ownerReply?.text||''},async o=>{const n={...r};if(o.text)n.ownerReply={text:o.text.slice(0,500),createdAt:new Date().toISOString()};else delete n.ownerReply;await DB.save('post_replies',n)})};
+window.delRep=async id=>{if(!confirm('حذف الرد؟'))return;await DB.del('post_replies',id);for(const c of (C.reply_contacts||[]).filter(c=>c.replyId===id))await DB.del('reply_contacts',c.id);go();toast('تم الحذف')};
+
+/* ===== فحص حي حقيقي ===== */
+window.runSec=async()=>{const box=$('#secrun');if(!box)return;const rows=[];let n=0;
+  const draw=(fin)=>{const bad=rows.filter(r=>r[0]==='fail').length,w=rows.filter(r=>r[0]==='warn').length;
+    box.innerHTML=`<b>الفحص الحي: ${fin?(bad?`<span class="warn">${bad} فشل</span>`:'<span class="okc">لا يوجد فشل</span>')+(w?` · ${w} تنبيه`:''):'جارٍ...'}</b>`+rows.map(r=>`<div class="chk"><span class="${r[0]==='ok'?'okc':'warn'}">${r[0]==='ok'?'✓':r[0]==='warn'?'!':'✗'}</span><span>${esc(r[1])}</span></div>`).join('')+(fin?`<div style="margin-top:12px;line-height:1.9;color:var(--mut)"><b>اللي صفحة ثابتة مش تقدر تفحصه:</b> هل نسخة القواعد المنشورة هي نفس الملف عندك (راجعها في Firebase > Firestore > Rules)، الدومينات المسموحة (Authentication > Settings > Authorized domains)، تفعيل طرق الدخول (Authentication > Sign-in method)، تفعيل 2FA على GitHub، وأسرار الـ Worker. دول لازم تتأكد منهم من لوحة Firebase وGitHub بنفسك.</div>`:'')};
+  const add=(st,t)=>{rows.push([st,t]);draw(false)};
+  draw(false);
+  if(DEMO){add('fail','الصفحة على وضع تجريبي (مفيش Firebase).');draw(true);return}
+  add(location.protocol==='https:'?'ok':'fail','الصفحة مفتوحة على '+location.protocol+'//'+location.host+(location.protocol==='https:'?'':' (لازم https)'));
+  add(CFG&&CFG.apiKey&&CFG.projectId&&CFG.appId?'ok':'fail','إعدادات Firebase موجودة (apiKey وprojectId وappId)');
+  add(OWNER_EMAIL&&OWNER_EMAIL===OWNER_EMAIL.toLowerCase()?'ok':'fail','OWNER_EMAIL مكتوب بحروف صغيرة: '+(OWNER_EMAIL||'فاضي'));
+  const u=au.currentUser;
+  add(u?'ok':'fail','في مستخدم داخل: '+(u?u.email:'لا'));
+  if(u){add(u.emailVerified?'ok':'fail','إيميل المستخدم مؤكد (القواعد تشترط ذلك للمالك)');
+    add(ME.role==='owner'?'ok':'warn','دورك الحالي: '+(ME.role==='owner'?'مالك':'موظف (بعض الفحوصات تتخطى)'));
+    add(u.providerData.some(p=>p.providerId==='google.com')?'ok':'warn','الدخول بجوجل شغال لهذا الحساب')}
+  // قراءة بصلاحيتك
+  const mine=['settings','products','categories','coupons','posts','post_replies','orders','users','issues','contact_messages','staff','logs'];
+  for(const c of mine){try{await fs.collection(c).limit(1).get();add('ok','قراءة '+c+' بحسابك: مسموحة')}catch(e){add(ME.role==='owner'?'fail':'warn','قراءة '+c+' بحسابك مرفوضة ('+(e.code||'?')+')'+(ME.role==='owner'?'. القواعد المنشورة غالبا قديمة أو ناقصة.':''))}}
+  if(ME.role==='owner'){try{const r=fs.collection('settings').doc('_selftest');await r.set({t:Date.now()});await r.delete();add('ok','كتابة وحذف تجريبي في settings: ناجح (المالك)')}catch(e){add('fail','كتابة المالك في settings مرفوضة ('+(e.code||'?')+')')}}
+  // اختبار زائر مجهول عبر REST (بدون تسجيل دخول)
+  const base='https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/';
+  const k='?key='+encodeURIComponent(CFG.apiKey);
+  for(const c of ['orders','users','staff','logs','issues','contact_messages']){try{const r=await fetch(base+c+k+'&pageSize=1');add(r.status===403?'ok':'fail','زائر مجهول يقرأ '+c+': '+(r.status===403?'مرفوض (صح)':'غير مرفوض (HTTP '+r.status+') خطر'))}catch(e){add('warn','تعذّر اختبار '+c+' من المتصفح: '+e.message)}}
+  for(const c of ['products','categories','settings','posts']){try{const r=await fetch(base+c+k+'&pageSize=1');add(r.status===200?'ok':'warn','زائر مجهول يقرأ '+c+': HTTP '+r.status+(r.status===200?' (متوقع، عام)':' (المتجر محتاج قراءتها)'))}catch(e){add('warn','تعذّر اختبار '+c)}}
+  for(const c of ['products','coupons','settings','staff']){try{const r=await fetch(base+c+'/_selftest'+k,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{x:{stringValue:'1'}}})});
+    if(r.status===403)add('ok','زائر مجهول يكتب في '+c+': مرفوض (صح)');else{add('fail','زائر مجهول قدر يكتب في '+c+' (HTTP '+r.status+'). القواعد مفتوحة!');try{await fs.collection(c).doc('_selftest').delete()}catch(e){}}}catch(e){add('warn','تعذّر اختبار الكتابة في '+c)}}
+  // الموظفين
+  if(ME.role==='owner'){try{const s=await fs.collection('staff').get();const act=s.docs.filter(d=>d.data().active===true);add(act.length?'ok':'ok','الموظفين: '+s.size+' (نشط '+act.length+')');
+    act.forEach(d=>{const p=d.data().perms||{};const all=['orders','products','posts','messages','customers'].every(x=>p[x]);if(all)add('warn','الموظف '+(d.data().email||d.id)+' عنده كل الصلاحيات تقريبا. راجعها.')})}catch(e){add('warn','تعذّر قراءة الموظفين')}}
+  const fl=S.get('failed_logins',[]).filter(x=>Date.now()-new Date(x)<864e5);add(fl.length>=5?'warn':'ok','محاولات دخول فاشلة آخر 24 ساعة: '+fl.length);
+  draw(true)};
+V.security=async()=>{await load('orders','users','post_replies','logs');
+  const sets=await DB.getSet();const now=Date.now(),H=36e5;const issues=[],oks=[];
+  const add=(bad,t)=>(bad?issues:oks).push(t);
+  add(DEMO,'الموقع شغال على بيانات تجريبية في المتصفح. اربط Firebase عشان الحماية الحقيقية.');
+  add(DEMO&&!S.get('admin_pass',null),'كلمة مرور المدير الافتراضية لسه admin123. غيّرها من الإعدادات.');
+  add(!DEMO&&!OWNER_EMAIL,'إيميل المالك (OWNER_EMAIL) مش مكتوب في ملف اللوحة.');
+  const recent=C.orders.filter(o=>now-new Date(o.createdAt||0)<H);add(recent.length>15,'طلبات كتير في آخر ساعة ('+recent.length+'). ممكن سبام.');
+  const odd=C.orders.filter(o=>!(o.total>0)||o.total>200000||(o.items||[]).some(i=>!(i.qty>0)||i.qty>50));add(odd.length>0,'طلبات بمبالغ أو كميات غريبة ('+odd.length+').');
+  const ph={};C.orders.forEach(o=>{const p=o.customer?.phone;if(p)ph[p]=(ph[p]||0)+1});const dup=Object.entries(ph).filter(([,n])=>n>=6);add(dup.length>0,'رقم موبايل عمل 6 طلبات أو أكتر: '+dup.map(d=>d[0]).join(' ، '));
+  const spam=C.post_replies.filter(r=>/https?:\/\/|www\./i.test(r.text||''));add(spam.length>0,'تعليقات فيها روابط ('+spam.length+'). راجعها من الردود.');
+  const fl=S.get('failed_logins',[]).filter(x=>now-new Date(x)<24*H);add(fl.length>=5,'محاولات دخول فاشلة في آخر 24 ساعة: '+fl.length);
+  add(!sets.whatsapp,'رقم واتساب المتجر مش مكتوب في الإعدادات.');
+  const logs=byDate(C.logs).slice(0,40);
+  return head('الحماية والتنبيهات','<button class="btn" onclick="runSec()">فحص دلوقتي</button>')+`<div id="secrun" class="card" style="padding:16px;margin-bottom:14px"><b>الفحص الحي</b><div style="color:var(--mut);margin-top:6px">اضغط "فحص دلوقتي" لتشغيل فحص حقيقي على الإعدادات والقواعد.</div></div>`+
+  `<div class="card" style="padding:16px;margin-bottom:14px"><b>نتيجة الفحص: ${issues.length?`<span class="warn">${issues.length} تنبيه</span>`:'<span class="okc">كله سليم</span>'}</b>
+  ${issues.map(t=>`<div class="chk"><span class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><span>${esc(t)}</span></div>`).join('')}${oks.length?`<div class="chk"><span class="okc">✓</span><span>${oks.length} فحص تمام</span></div>`:''}</div>
+  <div class="card" style="padding:16px;margin-bottom:14px;line-height:1.9"><b>الحماية الحقيقية دي بتيجي منين؟</b><br>قواعد Firebase (ملف firestore.rules) هي اللي بتمنع أي حد يكتب أو يقرأ اللي مش مسموح. الصفحة دي بتفحص وبتنبّه وقت ما تفتحها، ومش بتشتغل 24 ساعة لوحدها. للتنبيه التلقائي على تليجرام استخدم الـ Worker الاختياري (ملف worker).<br>الدخول: بعد 5 محاولات غلط بيتقفل المتصفح 5 دقائق (حماية خفيفة على الجهاز ده بس).</div>
+  <h3>آخر نشاط</h3>`+tbl(['الوقت','العملية','التفاصيل','بواسطة'],logs.map(l=>`<tr><td>${fdate(l.createdAt)}</td><td>${esc(l.type)}</td><td>${esc(l.detail)}</td><td>${esc(l.by)}</td></tr>`))};
+const DEF={"home.hero.eyebrow": {"l": "الهيرو: الشارة الصغيرة", "ar": "مجموعة 2025", "en": "Season 2025"}, "home.hero.title": {"l": "الهيرو: العنوان", "ar": "قطع خالدة بلمسة عصرية", "en": "Timeless pieces, modern edge"}, "home.hero.desc": {"l": "الهيرو: الوصف", "ar": "اكتشف مجموعتنا الجديدة بتصاميم فاخرة وأقمشة استثنائية.", "en": "Discover our new collection with premium fabrics."}, "home.hero.cta": {"l": "الهيرو: زر", "ar": "تسوّق المجموعة", "en": "Shop the collection"}, "home.cats": {"l": "عنوان قسم الفئات", "ar": "تسوّق حسب الفئة", "en": "Shop by category"}, "home.new": {"l": "عنوان وصل حديثاً", "ar": "وصل حديثاً", "en": "New arrivals"}, "home.offer.eyebrow": {"l": "العرض: الشارة", "ar": "عرض محدود", "en": "Limited offer"}, "home.offer.title": {"l": "العرض: العنوان", "ar": "خصم حتى 40% على المجموعة المختارة", "en": "Up to 40% off selected items"}, "home.offer.cta": {"l": "العرض: زر", "ar": "اكتشف العروض", "en": "Discover offers"}, "home.best": {"l": "عنوان الأكثر مبيعاً", "ar": "الأكثر مبيعاً", "en": "Best sellers"}, "home.men.title": {"l": "بانر الرجال", "ar": "مجموعة الرجال", "en": "Men collection"}, "home.women.title": {"l": "بانر النساء", "ar": "مجموعة النساء", "en": "Women collection"}, "home.kids": {"l": "عنوان عالم الأطفال", "ar": "عالم الأطفال", "en": "Kids"}, "nav.home": {"l": "تبويب: الرئيسية", "ar": "الرئيسية", "en": "Home"}, "nav.categories": {"l": "تبويب: الأقسام", "ar": "الأقسام", "en": "Categories"}, "nav.posts": {"l": "تبويب: المنشورات", "ar": "المنشورات", "en": "Posts"}, "nav.cart": {"l": "تبويب: السلة", "ar": "السلة", "en": "Cart"}, "nav.account": {"l": "تبويب: الإعدادات", "ar": "الإعدادات", "en": "Settings"}, "footer.tagline": {"l": "الفوتر: الشعار", "ar": "Modern Luxury Fashion", "en": "Modern Luxury Fashion"}, "footer.rights": {"l": "الفوتر: الحقوق", "ar": "جميع الحقوق محفوظة", "en": "All rights reserved"}, "common.viewAll": {"l": "نص \"عرض الكل\"", "ar": "عرض الكل", "en": "View all"}};
+const SEC=[['cats','قسم الفئات'],['new','وصل حديثاً'],['offer','بانر العرض'],['best','الأكثر مبيعاً'],['split','بانرات الرجال والنساء'],['kids','عالم الأطفال']];
+V.content=async()=>{const s=await DB.getSet(),c=s.content||{ar:{},en:{},tr:{}},hide=s.hide||[];
+  return head('محتوى المتجر','<button class="btn" onclick="saveContent()">حفظ</button>')+`<div class="card" style="padding:16px;margin-bottom:14px"><b>الأقسام الظاهرة في الرئيسية</b>${SEC.map(x=>`<label class="chk" style="cursor:pointer"><input type="checkbox" class="sec" value="${x[0]}" ${hide.includes(x[0])?'':'checked'}> ${x[1]}</label>`).join('')}<small style="color:var(--mut)">صور الهيرو المتحركة مش بتتغير من هنا.</small></div>
+  <div class="set">${Object.entries(DEF).map(([k,d])=>`<div class="w"><b>${d.l}</b></div><label class="f">عربي<input data-k="${k}" data-l="ar" value="${esc(c.ar?.[k]||'')}" placeholder="${esc(d.ar)}"></label><label class="f">English<input data-k="${k}" data-l="en" value="${esc(c.en?.[k]||'')}" placeholder="${esc(d.en)}"></label><label class="f">Türkçe<input data-k="${k}" data-l="tr" value="${esc(c.tr?.[k]||'')}"></label>`).join('')}</div><div class="card" style="padding:16px;margin-top:14px;display:grid;gap:10px"><b>صور البانرات (اختر صورة من الجهاز)</b>${[['hero','بانر الرئيسية (الأعلى)'],['offer','بانر العرض'],['men','بانر الرجال'],['women','بانر النساء']].map(x=>`<div class="f"><span>${x[1]}</span><input data-im="${x[0]}" type="hidden" value="${esc(s.images?.[x[0]]||'')}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn g s" onclick="banUp(this)">+ اختر صورة من الجهاز</button><button type="button" class="btn d s" onclick="banClr(this)">إزالة</button></div><img class="banpv" alt="" style="display:${s.images?.[x[0]]?'block':'none'};max-width:100%;max-height:140px;border-radius:8px;margin-top:8px;object-fit:cover" src="${esc(s.images?.[x[0]]||'')}"></div>`).join('')}<b>صفحات المتجر (كل سطر فقرة)</b>${[['about','من نحن'],['returns','الاستبدال والاسترجاع'],['privacy','الخصوصية']].map(x=>`<label class="f">${x[1]}<textarea rows="5" data-pg="${x[0]}">${esc(s.pages?.[x[0]]||'')}</textarea></label><label class="f">${x[1]} (English)<textarea rows="4" dir="ltr" data-pg="${x[0]}_en">${esc(s.pages?.[x[0]+'_en']||'')}</textarea></label><label class="f">${x[1]} (Türkçe)<textarea rows="4" dir="ltr" data-pg="${x[0]}_tr">${esc(s.pages?.[x[0]+'_tr']||'')}</textarea></label>`).join('')}<label class="f">الأسئلة الشائعة (كل سطر: السؤال | الجواب)<textarea rows="6" data-pg="faq">${esc(s.pages?.faq||'')}</textarea></label><label class="f">FAQ (English) question | answer<textarea rows="5" dir="ltr" data-pg="faq_en">${esc(s.pages?.faq_en||'')}</textarea></label><label class="f">FAQ (Türkçe) soru | cevap<textarea rows="5" dir="ltr" data-pg="faq_tr">${esc(s.pages?.faq_tr||'')}</textarea></label></div><small style="color:var(--mut)">اترك الخانة فاضية لاستخدام النص الأصلي.</small>`};
+window.banUp=btn=>{const w=btn.closest('.f'),inp=w.querySelector('input[data-im]'),pv=w.querySelector('.banpv'),i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=async()=>{if(!i.files[0])return;btn.disabled=true;btn.textContent='جارٍ المعالجة...';try{const d=await shrink(i.files[0],1000,.75,150000);inp.value=d;pv.src=d;pv.style.display='block'}catch(e){toast(e.message,1)}btn.disabled=false;btn.textContent='+ اختر صورة من الجهاز'};i.click()};
+window.banClr=btn=>{const w=btn.closest('.f');w.querySelector('input[data-im]').value='';const p=w.querySelector('.banpv');p.removeAttribute('src');p.style.display='none'};
+window.saveContent=async()=>{const c={ar:{},en:{},tr:{}};document.querySelectorAll('#main input[data-k]').forEach(i=>{const v=i.value.trim().slice(0,200);if(v)c[i.dataset.l][i.dataset.k]=v});const hide=[...document.querySelectorAll('#main .sec')].filter(x=>!x.checked).map(x=>x.value);const pages={},images={};document.querySelectorAll('#main [data-pg]').forEach(i=>{const v=i.value.trim().slice(0,5000);if(v)pages[i.dataset.pg]=v});document.querySelectorAll('#main [data-im]').forEach(i=>{const v=i.value.trim();if(/^(https:\/\/|data:image\/)/.test(v))images[i.dataset.im]=v});const ns={...(await DB.getSet()),content:c,hide,pages,images};if(JSON.stringify(ns).length>950000){toast('الصور كبيرة على إعدادات المتجر. شيل صورة أو استخدم صور أصغر (حد 1MB لكل الإعدادات)',1);return}await DB.putSet(ns);toast('تم حفظ المحتوى')};
+
+/* v22: ready-made EN/TR for the content that exists today (Claude translation, review before relying on it) */
+const TR_READY={bio:{ar:'MRVN - البس على طريقتك',en:"MRVN - Wear it your way.\n\nNot just clothes, it's your personality.\nAt MRVN you'll find the latest streetwear styles, oversized fits, hoodies, tees, and everything that makes you stand out.\nClean fabrics, fair prices, and delivery to your door in every governorate.\nStay MRVN.",tr:"MRVN - Tarzını yaşa.\n\nSadece kıyafet değil, senin karakterin.\nMRVN'de en yeni streetwear stillerini, oversize kesimleri, hoodie'leri, tişörtleri ve seni farklı kılan her şeyi bulacaksın.\nTemiz kumaşlar, uygun fiyatlar ve Mısır'ın tüm şehirlerine kapına kadar teslimat.\nMRVN ol."},
+posts:{'قريبآ':{en:'Coming soon',tr:'Çok yakında'},'قريبا':{en:'Coming soon',tr:'Çok yakında'}},
+products:{'تيشيرت قطن أساسي':{en:'Basic Cotton T-Shirt',tr:'Basic Pamuklu Tişört'}},
+gov:{"القاهرة": {"en": "Cairo", "tr": "Kahire"}, "الجيزة": {"en": "Giza", "tr": "Giza"}, "الإسكندرية": {"en": "Alexandria", "tr": "İskenderiye"}, "الدقهلية": {"en": "Dakahlia", "tr": "Dakahliye"}, "البحر الأحمر": {"en": "Red Sea", "tr": "Kızıldeniz"}, "البحيرة": {"en": "Beheira", "tr": "Buhayra"}, "الفيوم": {"en": "Faiyum", "tr": "Fayyum"}, "الغربية": {"en": "Gharbia", "tr": "Garbiye"}, "الإسماعيلية": {"en": "Ismailia", "tr": "İsmailiye"}, "المنوفية": {"en": "Monufia", "tr": "Münufiye"}, "المنيا": {"en": "Minya", "tr": "Minya"}, "القليوبية": {"en": "Qalyubia", "tr": "Kalyubiye"}, "الوادي الجديد": {"en": "New Valley", "tr": "Yeni Vadi"}, "السويس": {"en": "Suez", "tr": "Süveyş"}, "الشرقية": {"en": "Sharqia", "tr": "Şarkiye"}, "أسوان": {"en": "Aswan", "tr": "Asvan"}, "أسيوط": {"en": "Asyut", "tr": "Asyut"}, "بني سويف": {"en": "Beni Suef", "tr": "Beni Suef"}, "بورسعيد": {"en": "Port Said", "tr": "Port Said"}, "دمياط": {"en": "Damietta", "tr": "Dimyat"}, "جنوب سيناء": {"en": "South Sinai", "tr": "Güney Sina"}, "كفر الشيخ": {"en": "Kafr El Sheikh", "tr": "Kafr eş-Şeyh"}, "مطروح": {"en": "Matrouh", "tr": "Matruh"}, "الأقصر": {"en": "Luxor", "tr": "Luksor"}, "قنا": {"en": "Qena", "tr": "Kena"}, "شمال سيناء": {"en": "North Sinai", "tr": "Kuzey Sina"}, "سوهاج": {"en": "Sohag", "tr": "Sohag"}}};
+window.fillTr=async()=>{if(!confirm('هيتم ملء الإنجليزي والتركي الفاضي فقط (النبذة، المنشورات، المنتجات، محافظات التوصيل) بترجمة جاهزة. اللي مكتوب بإيدك مش هيتغير. نكمل؟'))return;
+ const done=[];try{
+  const s=await DB.getSet(),p=s.profile||{};
+  if(p.bio&&p.bio.startsWith(TR_READY.bio.ar)){const np={...p};let ch=0;if(!p.bioEn){np.bioEn=TR_READY.bio.en;ch=1}if(!p.bioTr){np.bioTr=TR_READY.bio.tr;ch=1}if(ch){await DB.putSet({...s,profile:np});done.push('النبذة')}}
+  await load('posts','products','delivery_areas');let n=0;
+  for(const o of C.posts){const t=TR_READY.posts[(o.text||'').trim()];if(t&&(!o.textEn||!o.textTr)){await DB.save('posts',{...o,textEn:o.textEn||t.en,textTr:o.textTr||t.tr});n++}}
+  if(n)done.push('المنشورات ('+n+')');n=0;
+  for(const o of C.products){const t=TR_READY.products[(o.name?.ar||'').trim()];if(t){const nm=o.name||{};const needEn=!nm.en||nm.en===nm.ar,needTr=!nm.tr;if(needEn||needTr){await DB.save('products',{...o,name:{...nm,en:needEn?t.en:nm.en,tr:needTr?t.tr:nm.tr}});n++}}}
+  if(n)done.push('المنتجات ('+n+')');n=0;
+  for(const o of C.delivery_areas){const t=TR_READY.gov[(o.name||'').trim()];if(t&&(!o.nameEn||!o.nameTr)){await DB.save('delivery_areas',{...o,nameEn:o.nameEn||t.en,nameTr:o.nameTr||t.tr});n++}}
+  if(n)done.push('المناطق ('+n+')');
+ }catch(e){console.error(e);toast('حصل خطأ: '+(e.message||e),1);return}
+ toast(done.length?'تم ملء: '+done.join('، '):'مفيش حاجة محتاجة ترجمة');go()};
+V.profile=async()=>{const s=await DB.getSet(),p=s.profile||{};
+  return head('حساب النشر','<button class="btn g" onclick="fillTr()">ملء الترجمات الجاهزة (EN/TR)</button><button class="btn" onclick="editProf()">تعديل الحساب</button>')+`<div class="card" style="max-width:640px;padding:0;overflow:hidden"><div style="height:150px;background:var(--bg)">${p.cover?`<img src="${esc(p.cover)}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div><div style="padding:16px;display:flex;gap:12px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;flex-shrink:0">${p.avatar?`<img src="${esc(p.avatar)}" style="width:100%;height:100%;object-fit:cover" alt="">`:esc((p.name||'M')[0])}</div><div><b style="font-size:18px;display:inline">${esc(p.name||'MRVN')}</b> ${p.verified?'<span class="tag" style="background:#e6f3fd;color:#1d9bf0">✓ موثّق</span>':''}<br><small>${esc(p.handle||'')}</small><div>${esc(p.bio||'')}</div>${p.bioEn?`<div dir="ltr" style="margin-top:6px;color:var(--mut)">EN: ${esc(p.bioEn)}</div>`:''}${p.bioTr?`<div dir="ltr" style="margin-top:6px;color:var(--mut)">TR: ${esc(p.bioTr)}</div>`:''}</div></div></div>`};
+window.editProf=async()=>{const s=await DB.getSet(),p=s.profile||{};
+  form('تعديل الحساب',[{k:'name',l:'اسم الحساب',req:1},{k:'nameEn',l:'اسم الحساب (English) اختياري'},{k:'nameTr',l:'اسم الحساب (Türkçe) اختياري'},{k:'handle',l:'اسم المستخدم (@)'},{k:'bio',l:'النبذة (عربي)',t:'textarea',w:1},{k:'bioEn',l:'النبذة (English)',t:'textarea',w:1},{k:'bioTr',l:'النبذة (Türkçe)',t:'textarea',w:1},{k:'verified',l:'حساب رسمي (علامة التوثيق الذهبية)',t:'check'},{k:'avatar',l:'الصورة الشخصية',t:'img',w:1},{k:'cover',l:'صورة الغلاف',t:'img',w:1}],{name:'MRVN',...p},
+  o=>DB.putSet({...s,profile:{...o,avatar:o.avatar.split('\n')[0],cover:o.cover.split('\n')[0]}}))};
+
+/* الإعدادات */
+V.settings=async()=>{const s=await DB.getSet();
+  const f=(k,l,v,t='text',w='')=>`<label class="f ${w}">${l}<input id="st-${k}" type="${t}" value="${esc(v??'')}"></label>`;
+  return head('الإعدادات')+`<div class="card" style="padding:16px;margin-bottom:14px"><label class="chk" style="cursor:pointer;align-items:center"><input type="checkbox" id="st-open" ${s.storeOpen===false?'':'checked'} onchange="saveOpen()"> <b>المتجر مفتوح للزباين</b></label><label class="f">رسالة وقت القفل<input id="st-closedMsg" value="${esc(s.closedMsg||'')}" placeholder="المتجر مقفول دلوقتي. هنرجع قريب."></label></div><div class="set">${f('whatsapp','واتساب',s.whatsapp)}${f('email','بريد المتجر',s.email)}${f('shippingFlat','سعر الشحن',s.shippingFlat??60,'number')}${f('freeShippingOver','شحن مجاني فوق',s.freeShippingOver??1500,'number')}<div class="w"><button class="btn" onclick="saveSet()">حفظ الإعدادات</button></div></div>
+  <h3>النسخ الاحتياطي</h3><div class="set"><div class="w" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="backup()">تصدير نسخة JSON</button><label class="btn g">${DEMO?'استيراد نسخة':'رفع نسخة إلى قاعدة البيانات'}<input type="file" accept=".json" hidden onchange="restore(this)"></label>${DEMO?`<button class="btn d" onclick="resetData()">إعادة بيانات المتجر الافتراضية</button>`:''}</div></div>
+  ${DEMO?`<h3>كلمة مرور المدير (تجريبي)</h3><div class="set">${f('pass','كلمة مرور جديدة','','password')}<div style="align-self:end"><button class="btn" onclick="savePass()">تغيير</button></div></div>`:''}`};
+window.saveOpen=async()=>{const o=$('#st-open').checked;if(!o&&!confirm('قفل المتجر؟ الزباين مش هيقدروا يتصفحوا ولا يطلبوا.')){$('#st-open').checked=true;return}await DB.putSet({...(await DB.getSet()),storeOpen:o,closedMsg:$('#st-closedMsg').value.trim().slice(0,200)});toast(o?'المتجر مفتوح':'المتجر مقفول')};
+window.saveSet=async()=>{const g=k=>$('#st-'+k).value.trim();await DB.putSet({...(await DB.getSet()),whatsapp:g('whatsapp'),email:g('email'),shippingFlat:Number(g('shippingFlat')||0),freeShippingOver:Number(g('freeShippingOver')||0)});toast('تم حفظ الإعدادات')};
+window.savePass=()=>{const p=$('#st-pass').value;if(p.length<6)return toast('6 أحرف على الأقل',1);S.set('admin_pass',p);toast('تم تغيير كلمة المرور')};
+window.backup=async()=>{await load('products','categories','orders','coupons','users','contact_messages','posts','post_replies');const b=new Blob([JSON.stringify({...C,settings:await DB.getSet()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mrvn-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+window.restore=inp=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!confirm(DEMO?'سيتم استبدال البيانات الحالية. متابعة؟':'سيتم رفع البيانات إلى قاعدة بيانات Firebase. متابعة؟'))return;
+  if(DEMO)Object.entries(d).forEach(([k,v])=>{if(k==='users'&&Array.isArray(v))v=Object.fromEntries(v.map(u=>[u.id,u]));S.set(k,v)});
+  else{for(const c of ['products','categories','coupons','posts','orders','contact_messages'])for(const o of d[c]||[])await DB.save(c,{...o,id:String(o.id||o.code)});if(d.settings)await DB.putSet(d.settings)}
+  toast('تم الاستيراد');go()}catch(e){console.error(e);toast('ملف غير صالح أو فشل الرفع',1)}};r.readAsText(f)};
+window.resetData=()=>{if(!confirm('سيتم حذف المنتجات والأقسام والكوبونات الحالية وإعادة الافتراضية. متابعة؟'))return;['products','categories','coupons'].forEach(k=>localStorage.removeItem('mrvn_'+k));toast('أعد تحميل المتجر لإعادة التهيئة')};
+
+/* ===== تشغيل ===== */
+(async()=>{
+  if(!DEMO){try{firebase.initializeApp(CFG);fs=firebase.firestore();au=firebase.auth();au.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});st=firebase.storage()}catch(e){toast('فشل الاتصال بـ Firebase',1)}}
+  if(DEMO&&localStorage.getItem('mrvn_admin'))enter();
+  if(!DEMO&&au)au.onAuthStateChanged(u=>{if(u&&$('#app').hidden)afterAuth(u).catch(()=>{})});
+})();
+</script>
+<script>
+/* ===== MRVN PUSH (admin side) — نفس رابط الوركر اللي في index.html ===== */
+window.MRVN_WORKER_URL = '';
+(function(){
+var VAPID_PUBLIC = 'BA94YWsP3dY92SyaYVBBySHnMeXbby4qVyf9idAwrdXa6Uvhhiv3nAsKOb7d3FuJ2pKxFX209ngHI6gsIPlJEaA';
+function u8(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); var bin = atob(s + '='.repeat((4 - s.length % 4) % 4)); var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function key(){ try { return localStorage.getItem('mrvn_push_key') || ''; } catch (e) { return ''; } }
+function on(){ try { return localStorage.getItem('mrvn_push_on') === '1'; } catch (e) { return false; } }
+async function post(path, body){
+  var r = await fetch(window.MRVN_WORKER_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  var d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d || d.ok !== true) throw new Error((d && d.err) || ('http ' + r.status));
+  return d;
+}
+window.__pushCard = function(){
+  if (typeof DEMO !== 'undefined' && DEMO) return '';
+  if (!window.MRVN_WORKER_URL) return '';
+  if (ME.role !== 'owner') return '';
+  return '<div class="card" style="padding:14px;margin-bottom:14px;display:grid;gap:10px">'
+    + '<b>الإشعارات الفورية (Push) — بتوصل حتى والتطبيق مقفول</b>'
+    + '<div style="font-size:13px;color:var(--mut)">' + (on() ? 'مفعّلة على هذا الجهاز ✅ — هيوصلك إشعار بكل طلب جديد.' : 'مش مفعّلة على هذا الجهاز بعد.') + '</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button class="btn s" onclick="pushEnableAdmin()">تفعيل الإشعارات على هذا الجهاز</button>'
+    + '<button class="btn g s" onclick="pushTest()">تجربة على جهازك</button>'
+    + '<button class="btn g s" onclick="pushBroadcast()">إشعار فوري لكل العملاء</button></div>'
+    + '<label class="f">مفتاح الأدمن السري (بيتحفظ على الجهاز ده بس)<input id="push-key" type="password" dir="ltr" value="' + key().replace(/"/g, '&quot;') + '"></label>'
+    + '<div><button class="btn g s" onclick="pushSaveKey()">حفظ المفتاح</button></div></div>';
+};
+window.pushSaveKey = function(){
+  var i = document.getElementById('push-key'); if (!i) return;
+  try { localStorage.setItem('mrvn_push_key', i.value.trim()); } catch (e) {}
+  toast('اتحفظ المفتاح على الجهاز ده');
+};
+window.pushEnableAdmin = async function(){
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { toast('المتصفح ده مش بيدعم الإشعارات الفورية', 1); return; }
+    var perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('الإشعارات مرفوضة من إعدادات المتصفح', 1); return; }
+    var reg = await navigator.serviceWorker.register('sw.js');
+    var sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID_PUBLIC) });
+    await post('/subscribe', { sub: sub.toJSON(), uid: ME.uid || '', role: 'admin' });
+    try { localStorage.setItem('mrvn_push_on', '1'); } catch (e) {}
+    toast('اتفعلت الإشعارات على الجهاز ده — هيوصلك إشعار بكل طلب جديد');
+    if (typeof go === 'function') go();
+  } catch (e) { console.warn(e); toast('حصلت مشكلة في التفعيل: ' + (e && e.message || e), 1); }
+};
+window.pushTest = async function(){
+  if (!key()) { toast('احفظ مفتاح الأدمن الأول', 1); return; }
+  try {
+    var d = await post('/send-user', { key: key(), uid: ME.uid || '', title: 'تجربة MRVN', body: 'لو وصلك ده يبقى الإشعارات الفورية شغالة ✅', url: '/mrvn-8k2q.html' });
+    toast(d.sent > 0 ? 'اتبعت — المفروض يظهر على الجهاز ده خلال ثواني' : 'مفيش جهاز مسجل بحسابك. دوس "تفعيل الإشعارات على هذا الجهاز" الأول', d.sent > 0 ? 0 : 1);
+  } catch (e) { toast('فشل الإرسال: ' + (e && e.message || e), 1); }
+};
+window.pushBroadcast = function(){
+  if (!key()) { toast('احفظ مفتاح الأدمن الأول', 1); return; }
+  form('إشعار فوري لكل العملاء', [
+    { k: 'title', l: 'العنوان', req: 1, w: 1 },
+    { k: 'body', l: 'الرسالة', t: 'textarea', w: 1 },
+    { k: 'url', l: 'رابط يفتح لما يدوس على الإشعار (اختياري)', w: 1 }
+  ], {}, async function(o){
+    var sent = 0, cursor = null, done = false, guard = 0;
+    while (!done && guard++ < 200) {
+      var d = await post('/broadcast', { key: key(), title: o.title.slice(0, 100), body: (o.body || '').slice(0, 300), url: (o.url || '').trim() || '/', cursor: cursor });
+      sent += d.sent || 0; done = d.done; cursor = d.cursor;
+    }
+    toast('وصل لـ ' + sent + ' جهاز');
+  });
+};
+window.pushU = function(uid){
+  if (!window.MRVN_WORKER_URL || ME.role !== 'owner') return;
+  if (!key()) { toast('احفظ مفتاح الأدمن الأول (من صفحة الإشعارات)', 1); return; }
+  form('إشعار فوري لعميل واحد', [
+    { k: 'title', l: 'العنوان', req: 1, w: 1 },
+    { k: 'body', l: 'الرسالة', t: 'textarea', w: 1 }
+  ], {}, async function(o){
+    var d = await post('/send-user', { key: key(), uid: uid, title: o.title.slice(0, 100), body: (o.body || '').slice(0, 300), url: '/' });
+    toast(d.sent > 0 ? 'اتبعت (' + d.sent + ' جهاز)' : 'العميل ده مش مفعّل الإشعارات على أي جهاز', d.sent > 0 ? 0 : 1);
+  });
+};
+})();
+</script>
+</body>
+</html>
