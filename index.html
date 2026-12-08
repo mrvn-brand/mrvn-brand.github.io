@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v52 --><meta name="mrvn-build" content="v52"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v57 --><meta name="mrvn-build" content="v57"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46,10 +46,35 @@ input,textarea,select{font:inherit;color:inherit}
 .splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0a0a0a;color:#fff;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
 .splash.is-hidden{opacity:0;visibility:hidden}
 .splash__inner{text-align:center}
-.splash__logo{font-family:'Sora',sans-serif;font-size:clamp(40px,10vw,72px);font-weight:800;letter-spacing:.35em;padding-inline-start:.35em}
-.splash__tagline{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:#a3a3a3;margin-top:12px;padding-inline-start:.35em}
-.splash__bar{width:120px;height:2px;background:#262626;margin:32px auto 0;overflow:hidden;border-radius:2px}
+.splash__logo{font-family:'Sora',sans-serif;font-size:clamp(40px,10vw,72px);font-weight:800;letter-spacing:.35em;padding-inline-start:.35em;direction:ltr;display:flex;justify-content:center}
+.splash__logo span{opacity:0;transform:translateY(18px);animation:splashIn .7s cubic-bezier(.22,.9,.28,1) forwards}
+.splash__logo span:nth-child(1){animation-delay:.05s}
+.splash__logo span:nth-child(2){animation-delay:.25s}
+.splash__logo span:nth-child(3){animation-delay:.45s}
+.splash__logo span:nth-child(4){animation-delay:.65s}
+@keyframes splashIn{to{opacity:1;transform:none}}
+.splash__tagline{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:#a3a3a3;margin-top:12px;padding-inline-start:.35em;opacity:0;animation:splashIn .7s ease .95s forwards}
+.splash__bar{width:120px;height:2px;background:#262626;margin:32px auto 0;overflow:hidden;border-radius:2px;opacity:0;animation:splashIn .6s ease 1.1s forwards}
 .splash__bar span{display:block;height:100%;width:40%;background:#fff;animation:slide 1.1s ease-in-out infinite}
+.splash__load{margin-top:14px;font-size:13px;color:#a3a3a3;opacity:0;animation:splashIn .6s ease 1.25s forwards}
+.splash__load span{display:none}
+body[data-lang="ar"] .splash__load .ld-ar,body[data-lang="en"] .splash__load .ld-en,body[data-lang="tr"] .splash__load .ld-tr{display:inline}
+@media (prefers-reduced-motion:reduce){.splash__logo span,.splash__tagline,.splash__bar,.splash__load{opacity:1;transform:none;animation:none}}
+#closed-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.mnt-box{display:flex;flex-direction:column;align-items:center;max-width:100%}
+.mnt-logo{font-family:'Sora',sans-serif;font-weight:800;font-size:44px;letter-spacing:.18em;direction:ltr;display:flex}
+.mnt-logo span{opacity:0;transform:translateY(14px);animation:splashIn .7s cubic-bezier(.22,.9,.28,1) forwards}
+.mnt-logo span:nth-child(1){animation-delay:.05s}
+.mnt-logo span:nth-child(2){animation-delay:.22s}
+.mnt-logo span:nth-child(3){animation-delay:.39s}
+.mnt-logo span:nth-child(4){animation-delay:.56s}
+.mnt-line{width:56px;height:2px;background:#c9a227;margin:20px 0 22px}
+.mnt-title{font-size:26px;font-weight:800;margin:0 0 4px}
+.mnt-msg{font-size:15px;line-height:1.9;color:#a3a3a3;max-width:420px;margin:10px 0 0}
+.mnt-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #333;border-radius:999px;padding:8px 16px;font-size:12.5px;color:#d4d4d4;margin-top:28px}
+.mnt-chip i{width:7px;height:7px;border-radius:50%;background:#c9a227;animation:mntPulse 1.6s ease-in-out infinite}
+@keyframes mntPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.mnt-foot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.12em;color:#737373}
 @keyframes slide{0%{transform:translateX(-100%)}50%{transform:translateX(150%)}100%{transform:translateX(-100%)}}
 
 /* ===== DEMO BANNER ===== */
@@ -370,9 +395,10 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
 <!-- SPLASH -->
 <div id="splash" class="splash" aria-hidden="false">
   <div class="splash__inner">
-    <div class="splash__logo">MRVN</div>
+    <div class="splash__logo" dir="ltr"><span>M</span><span>R</span><span>V</span><span>N</span></div>
     <div class="splash__tagline">Modern Luxury Fashion</div>
     <div class="splash__bar"><span></span></div>
+    <div class="splash__load"><span class="ld-ar">جاري تحميل المتجر...</span><span class="ld-en">Loading the store...</span><span class="ld-tr">Mağaza yükleniyor...</span></div>
   </div>
 </div>
 
@@ -1252,7 +1278,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       const fs = this.firestore;
       const ref = fs.collection("orders").doc();
       const uid = order.userId;
-      await fs.runTransaction(async (tx) => {
+      const runTx = (withThrottle) => fs.runTransaction(async (tx) => {
         const sn = [];
         for (const id of ids) sn.push(await tx.get(fs.collection("products").doc(id)));
         sn.forEach((x, k) => {
@@ -1267,8 +1293,15 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         });
         sn.forEach((x, k) => tx.update(x.ref, { stock: (x.data().stock || 0) - map[ids[k]], lastOrder: ref.id }));
         tx.set(ref, order);
+        if (withThrottle) tx.set(fs.collection("order_throttle").doc(uid), { lastAt: firebase.firestore.FieldValue.serverTimestamp() });
         tx.set(fs.collection("notifications").doc(), { id: "n" + Date.now().toString(36), to: uid, title: L2("تم استلام طلبك #" + order.id, "Order received #" + order.id), body: L2("هنبلغك هنا لما حالة الطلب تتغير", "We will notify you here when the status changes"), link: "#/orders", createdAt: nowISO() });
       });
+      try {
+        await runTx(true);
+      } catch (e) {
+        if (e && e.code === "permission-denied") await runTx(false);
+        else throw e;
+      }
       return { ...order, id: ref.id };
     },
     async cancelOrder(id) {
@@ -2138,33 +2171,13 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     const { name, params } = parseRoute();
     try {
       if (name === "product") {
-        const host = $("#product-page");
-        let sc = null, ss = null, q = 1;
-        if (host) {
-          const c = host.querySelector("#opt-colors .color-swatch.is-active"), z = host.querySelector("#opt-sizes .opt-chip.is-active"), qv = host.querySelector("#qty-val");
-          if (c) sc = c.getAttribute("data-color");
-          if (z) ss = z.getAttribute("data-size");
-          if (qv) q = parseInt(qv.textContent) || 1;
-        }
-        if (routes.product) await routes.product(params[0]);
-        if (host) {
-          if (sc) {
-            const b = [...host.querySelectorAll("#opt-colors .color-swatch")].find((x) => x.getAttribute("data-color") === sc);
-            if (b) b.click();
-          }
-          if (ss) {
-            const b = [...host.querySelectorAll("#opt-sizes .opt-chip")].find((x) => x.getAttribute("data-size") === ss);
-            if (b) b.click();
-          }
-          if (q > 1) {
-            const inc = host.querySelector("#qty-inc");
-            for (let i = 1; i < q && inc; i++) inc.click();
-          }
-        }
-        return;
+        if (State.products.find((x) => x.id === params[0])) return;
+      } else if (["checkout", "success", "login", "register", "report", "cart"].includes(name)) return;
+      if (routes[name]) {
+        const y = window.scrollY;
+        await routes[name](...params);
+        if (y > 0) window.scrollTo({ top: y });
       }
-      if (["checkout", "success", "login", "register", "report", "cart"].includes(name)) return;
-      if (routes[name]) await routes[name](...params);
     } catch (e) {
       console.error(e);
     }
@@ -2525,7 +2538,8 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
             updateBadges();
           } catch (e2) {
           }
-        } else toast(t("msg.error"), "error");
+        } else if (err && err.code === "permission-denied") toast(T("طلبات كتير في وقت قصير، حاول بعد شوية"), "error");
+        else toast(t("msg.error"), "error");
       }
     });
     (_i = $("#login-form")) == null ? void 0 : _i.addEventListener("submit", async (e) => {
@@ -3077,7 +3091,9 @@ window.addEventListener("error", function(ev) {
   };
   async function toggleLike(postId) {
     const D = await ready();
-    const id = postId + "_" + dev();
+    const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+    const uid = cu && cu.uid;
+    const id = postId + "_" + (uid || dev());
     if (!D || D.isDemo) {
       let l = lg("post_likes") || [];
       if (l.some((x) => x.id === id)) l = l.filter((x) => x.id !== id);
@@ -3085,10 +3101,46 @@ window.addEventListener("error", function(ev) {
       ls("post_likes", l);
       return;
     }
+    const now = (/* @__PURE__ */ new Date()).toISOString();
     const ref = D.firestore.collection("post_likes").doc(id);
     const ex = await ref.get();
-    if (ex.exists) await ref.delete();
-    else await ref.set({ postId, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+    if (ex.exists) {
+      try {
+        await ref.delete();
+      } catch (er) {
+        if (er && er.code === "permission-denied") {
+          const e2 = new Error("like-locked");
+          e2.code = "like-locked";
+          throw e2;
+        }
+        throw er;
+      }
+      return;
+    }
+    if (uid) {
+      const legacy = D.firestore.collection("post_likes").doc(postId + "_" + dev());
+      const lex = await legacy.get();
+      if (lex.exists) {
+        try {
+          await legacy.delete();
+          return;
+        } catch (e2) {
+          if (e2 && e2.code === "permission-denied") {
+            const e3 = new Error("like-locked");
+            e3.code = "like-locked";
+            throw e3;
+          }
+          throw e2;
+        }
+      }
+    }
+    try {
+      await ref.set(uid ? { postId, uid, createdAt: now } : { postId, createdAt: now });
+    } catch (er) {
+      if (uid && er && er.code === "permission-denied") {
+        await D.firestore.collection("post_likes").doc(id).set({ postId, createdAt: now });
+      } else throw er;
+    }
   }
   async function sendReply(postId, name, phone, text) {
     const last = +localStorage.getItem("mrvn_last_reply") || 0;
@@ -3223,7 +3275,9 @@ window.addEventListener("error", function(ev) {
     const canCm = !!(window.MRVN && MRVN.Auth && MRVN.Auth.current);
     $("#pg-feed").innerHTML = list.map((o) => {
       const rs = replies.filter((r) => r.postId === o.id).sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-      const lk = likes.some((x) => x.id === o.id + "_" + dev());
+      const __cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+      const __mk = o.id + "_" + (__cu && __cu.uid ? __cu.uid : dev());
+      const lk = likes.some((x) => x.id === __mk || x.id === o.id + "_" + dev());
       return `<article class="xp" data-post="${esc(o.id)}">${o.pinned ? `<div class="xp-pin">${L2("منشور مثبّت", "Pinned post")}</div>` : ""}<div class="xp-in"><div class="xp-av">${avatar(p)}</div><div class="xp-main"><div class="xp-h"><span class="nm">${esc(MLOC(p, "name") || "MRVN")}</span>${p.verified ? VBG : ""}${handle ? `<span class="xp-s" dir="ltr">${esc(handle)}</span>` : ""}<span class="xp-s">·</span><span class="xp-s">${ago(o.createdAt, loc)}</span></div>${MLOC(o, "text") ? `<div class="xp-t">${esc(MLOC(o, "text"))}</div>` : ""}${(o.images || []).length ? `<div class="xp-imgs">${o.images.map((x) => `<img src="${esc(x)}" alt="" loading="lazy">`).join("")}</div>` : ""}${offerHTML(o)}${o.productId ? `<a class="xp-buy" href="#/product/${esc(o.productId)}">${L2("اشتري الآن", "Buy now")}</a>` : ""}
    <div class="xp-bar"><button type="button" class="cm" data-rp="${esc(o.id)}" aria-label="${tx("comment")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>${rs.length}</span></button><button type="button" class="sh" data-share="${esc(o.id)}" aria-label="share">${SH}</button><button type="button" class="lk ${lk ? "on" : ""}" data-like="${esc(o.id)}" aria-label="${tx("like")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="${lk ? "#e0245e" : "none"}" stroke="${lk ? "#e0245e" : "currentColor"}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.5 1.1 5.5 3.2C14 6.1 15.5 5 17.5 5 21 5 22.8 8.6 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><span>${likes.filter((x) => x.postId === o.id).length}</span></button></div>
    <div class="xp-cm" data-cm="${esc(o.id)}" ${openCm.has(o.id) ? "" : "hidden"}>${rs.length ? "" : `<div class="post__date">${L2("لا توجد تعليقات بعد", "No comments yet")}</div>`}${rs.map((r) => `<div class="xp-ci"><div class="cn"><span>${esc(r.name)}</span>${r.verified ? VB : ""}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.text)}</div><small>${ago(r.createdAt, loc)}</small>${r.ownerReply && r.ownerReply.text ? `<div style="margin-top:8px;margin-inline-start:10px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="cn"><span>${esc(MLOC(p, "name") || "MRVN")}</span>${VBG}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt, loc)}</small></div>` : ""}</div>`).join("")}
@@ -3238,7 +3292,7 @@ window.addEventListener("error", function(ev) {
         window.scrollTo({ top: y });
       } catch (er) {
         console.error(er);
-        toast("error", "error");
+        toast(er && er.code === "like-locked" ? L2("اللايك ده اتعمل من غير حساب ومش بيتراجع", "This like was placed without an account and cannot be removed") : "error", "error");
         b.disabled = false;
       }
     });
@@ -3302,6 +3356,7 @@ window.addEventListener("error", function(ev) {
   }
   async function render(keep) {
     if (!isPosts()) return;
+    const __y = window.scrollY;
     if (window.__startPostsLive) window.__startPostsLive();
     if (!keep && !(LIVE.ok.p && LIVE.ok.r && LIVE.ok.l && LIVE.ok.s)) {
       const c = lg("posts_c");
@@ -3326,6 +3381,10 @@ window.addEventListener("error", function(ev) {
       }
     }
     drawPosts(d, keep);
+    if (keep && __y > 0) {
+      window.scrollTo({ top: __y });
+      requestAnimationFrame(() => window.scrollTo({ top: __y }));
+    }
   }
   window.__renderPosts = render;
   document.addEventListener("submit", async (e) => {
@@ -3881,10 +3940,9 @@ window.addEventListener("error", function(ev) {
       if (!cl) {
         cl = document.createElement("div");
         cl.id = "closed-ov";
-        cl.style.cssText = "position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center";
         document.body.appendChild(cl);
       }
-      cl.innerHTML = '<div style="font-size:30px;font-weight:800;letter-spacing:.3em">MRVN</div><div style="font-size:17px;line-height:1.9;max-width:380px">' + esc(set.closedMsg || T("المتجر مقفول دلوقتي. هنرجع قريب.")) + "</div>";
+      cl.innerHTML = '<div class="mnt-box"><div class="mnt-logo" dir="ltr"><span>M</span><span>R</span><span>V</span><span>N</span></div><div class="mnt-line"></div><h2 class="mnt-title">' + esc(L2("هنرجع تاني بسرعة", "We will be right back")) + '</h2><p class="mnt-msg">' + esc(set.closedMsg || L2("المتجر مقفول مؤقتًا للصيانة. بنجهزلك حاجة أحسن — رجعلنا بعد شوية وهتلاقي كل حاجة زي ما سبتها.", "The store is temporarily closed for maintenance. We are preparing something better — check back soon.")) + '</p><div class="mnt-chip"><i></i>' + esc(L2("جاري التحديث الآن", "Updating now")) + '</div><div class="mnt-foot">MRVN – Modern Luxury Fashion</div></div>';
       cl.hidden = false;
       cl.style.display = "flex";
     } else if (cl) {
@@ -3948,6 +4006,12 @@ window.addEventListener("error", function(ev) {
           applyContent(set);
         }
         if (/posts|post_replies|post_likes|settings/.test(e.key)) rp();
+        if (e.key === "mrvn_posts") {
+          try {
+            M.toast && M.toast(window.L2 ? window.L2("نزل منشور جديد", "New post published") : "نزل منشور جديد");
+          } catch (e2) {
+          }
+        }
       });
       return;
     }
@@ -3985,9 +4049,18 @@ window.addEventListener("error", function(ev) {
       if (plOn) return;
       plOn = true;
       [["posts", "p"], ["post_replies", "r"], ["post_likes", "l"]].forEach(([c, k]) => f.collection(c).onSnapshot((s) => {
+        const wasOn = !!LIVE.ok[k];
         LIVE[k] = s.docs.map((d) => ({ id: d.id, ...d.data() }));
         LIVE.ok[k] = true;
         rp();
+        if (k === "p" && wasOn) s.docChanges().forEach((ch) => {
+          if (ch.type === "added") {
+            try {
+              window.MRVN && MRVN.toast && MRVN.toast(window.L2 ? window.L2("نزل منشور جديد", "New post published") : "نزل منشور جديد");
+            } catch (e) {
+            }
+          }
+        });
       }, (e) => console.error(e)));
     };
     if (isPosts()) window.__startPostsLive();
@@ -4216,6 +4289,259 @@ window.addEventListener("error", function(ev) {
     } catch (e) {
     }
   }, 1500);
+})();
+</script>
+
+<!-- MRVN Assistant (free, offline knowledge base) -->
+<style>
+#asst-fab{position:fixed;inset-block-end:calc(var(--bottom-h,64px) + 14px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;z-index:95;width:52px;height:52px;border-radius:50%;background:#0a0a0a;border:1px solid #262626;color:#c9a227;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer}
+@media(min-width:900px){#asst-fab{inset-block-end:22px}}
+#asst-fab .asst-dot{position:absolute;top:2px;inset-inline-start:2px;width:12px;height:12px;border-radius:50%;background:#c9a227;border:2px solid #fff}
+#asst-back{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45)}
+#asst-sheet{position:fixed;inset-inline:0;inset-block-end:0;z-index:301;background:#fff;border-radius:20px 20px 0 0;height:min(74vh,640px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+#asst-hd{background:#0a0a0a;color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+#asst-hd .asst-av{width:34px;height:34px;border-radius:50%;background:#c9a227;color:#0a0a0a;display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
+#asst-hd b{font-size:15px;display:block}
+#asst-hd small{font-size:11px;color:#a3a3a3;display:block}
+#asst-x{margin-inline-start:auto;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:4px 8px}
+#asst-msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;background:#f6f6f4}
+.asst-m{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.9;white-space:pre-line}
+.asst-m.bo{background:#0a0a0a;color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.asst-m.ai{background:#fff;border:1px solid #ececec;align-self:flex-start;border-end-start-radius:4px}
+.asst-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.asst-links a{display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px}
+#asst-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:#f6f6f4;flex-shrink:0;scrollbar-width:none}
+#asst-chips::-webkit-scrollbar{display:none}
+#asst-chips button{flex-shrink:0;border:1px solid #d4d4d4;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12.5px;cursor:pointer}
+#asst-in{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #eee;background:#fff;flex-shrink:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#asst-in input{flex:1;border:1px solid #ddd;border-radius:99px;padding:10px 14px;font-family:inherit;font-size:13.5px}
+#asst-in button{background:#0a0a0a;color:#fff;border:none;border-radius:99px;padding:0 18px;font-family:inherit;font-weight:700;cursor:pointer}
+</style>
+<button id="asst-fab" aria-label="مساعد MRVN" hidden>✦</button>
+<div id="asst-wrap" hidden>
+  <div id="asst-back"></div>
+  <div id="asst-sheet" role="dialog" aria-label="مساعد MRVN">
+    <div id="asst-hd"><div class="asst-av">✦</div><div><b id="asst-title">مساعد MRVN</b><small id="asst-sub">اسأل عن الطلب والشحن والمقاسات</small></div><button id="asst-x" aria-label="إغلاق">✕</button></div>
+    <div id="asst-msgs"></div>
+    <div id="asst-chips"></div>
+    <form id="asst-in"><input id="asst-q" autocomplete="off" placeholder="اكتب سؤالك..."><button type="submit">إرسال</button></form>
+  </div>
+</div>
+<script>(function() {
+  var FAB = document.getElementById("asst-fab"), WRAP = document.getElementById("asst-wrap"), MSGS = document.getElementById("asst-msgs"), CHIPS = document.getElementById("asst-chips"), FORM = document.getElementById("asst-in"), Q = document.getElementById("asst-q");
+  if (!FAB || !WRAP) return;
+  var norm = function(s) {
+    return String(s || "").toLowerCase().replace(/[\u064B-\u0652]/g, "").replace(/[\u0623\u0625\u0622]/g, "ا").replace(/\u0629/g, "ه").replace(/\u0649/g, "ي");
+  };
+  var KB = [
+    { k: ["اطلب", "طلب", "ازاي", "اشتري", "شراء", "اوردر", "اوردر"], a: 'الطلب سهل:\n1. اختار المنتج اللي عاجبك\n2. اختار اللون والمقاس ودوس "أضف إلى السلة"\n3. افتح السلة ودوس "إتمام الطلب"\n4. اكتب بياناتك واختار منطقتك\n5. أكد الطلب وخلاص — هنوصلك في خلال 2-5 أيام\nلو مش مسجل، هيسجلك بسرعة قبل التأكيد.', l: [["ابدأ التسوق", "#/categories"]] },
+    { k: ["شحن", "توصيل", "يوصل", "مدة", "يوم", "اوصل", "فين الطلب"], a: "التوصيل من 2 لـ 5 أيام عمل حسب المحافظة.\nالشحن مجاني للطلبات فوق 1500 ج.م، ورسوم منطقتك بتظهر لك بوضوح قبل ما تؤكد الطلب.", l: [["الأسئلة الشائعة", "#/faq"]] },
+    { k: ["دفع", "ادفع", "كاش", "فيزا", "بطاقه", "فلوس", "حواله"], a: "الدفع عند الاستلام فقط حاليًا — تدفع كاش للمندوب لما الطلب يوصلك.\nالدفع أونلاين جاي قريب.", l: [] },
+    { k: ["تتبع", "طلبي", "حاله", "تابع", "اتابع"], a: 'تتابع طلبك من "حسابي" ← "طلباتي" — هتلاقي حالة كل طلب بتتحدث أول بأول (اتأكد ← بيتجهز ← خرج للتوصيل ← اتسلّم).\nوتحتاج تكون مسجل دخول.', l: [["طلباتي", "#/orders"]] },
+    { k: ["مقاس", "مقاسات", "مقاسي"], a: "كل منتج فيه مقاساته المتاحة في صفحته — اختار المقاس قبل الإضافة للسلة.\nلو محتار بين مقاسين، الأريح تختار الأكبر.", l: [["تسوق الآن", "#/categories"]] },
+    { k: ["ارجاع", "استبدال", "استرجاع", "ترجيع", "رجع"], a: "تقدر تطلب استبدال أو استرجاع خلال 14 يوم من الاستلام، بشرط المنتج يكون بحالته الأصلية.\nالتفاصيل الكاملة في صفحة السياسة.", l: [["سياسة الاستبدال والاسترجاع", "#/returns"]] },
+    { k: ["كوبون", "خصم", "كود"], a: "لو معاك كود خصم: اكتبه في السلة أو في خطوة الدفع وهيتطبق فورًا وتشوف الخصم في الإجمالي.\nتابع المنشورات — الأكواد الجديدة بتنزل هناك.", l: [["السلة", "#/cart"], ["المنشورات", "#/posts"]] },
+    { k: ["حساب", "تسجيل", "دخول", "باسورد", "كلمه السر", "ايميل"], a: "تقدر تسجل بحساب جوجل بضغطة واحدة، أو بالإيميل ورقم الموبايل.\nالحساب بيخليك تطلب وتتابع طلباتك وتحفظ مفضلتك.", l: [["تسجيل الدخول", "#/login"]] },
+    { k: ["مفضله", "قلب", "احفظ"], a: "دوس على القلب اللي على أي منتج وهيتخزن في مفضلتك — ترجع لها في أي وقت من القائمة تحت.", l: [["المفضلة", "#/wishlist"]] },
+    { k: ["منشورات", "كولكشن", "بوستات"], a: "صفحة المنشورات فيها آخر الكولكشنات والعروض — وتقدر تعمل لايك وتعليق وتتابع البراند.", l: [["المنشورات", "#/posts"]] },
+    { k: ["لغه", "انجليزي", "عربي", "تركي"], a: "المتجر بيتكلم عربي وإنجليزي وتركي — غيّر اللغة من الإعدادات في القائمة تحت.", l: [["تغيير اللغة", "#/language"]] },
+    { k: ["تطبيق", "ابلكيشن", "حمل", "ثبت", "نزل"], a: 'تقدر تثبت MRVN كتطبيق على موبايلك من غير متجر تطبيقات:\nمن قائمة المتصفح دوس "إضافة إلى الشاشة الرئيسية" — وهيشتغل كأنه تطبيق بأيقونة وشاشة افتتاحية.', l: [] },
+    { k: ["خدمه", "عملاء", "اكلم", "تواصل", "واتساب", "مشكله", "شكوي", "حد يرد"], a: "لو محتاج حد يرد عليك شخصيًا:\n• محادثة خدمة العملاء من هنا في المتجر\n• أو بلّغ عن مشكلة في طلبك\nوهنرد عليك في أقرب وقت.", l: [["محادثة خدمة العملاء", "#/chat"], ["صفحة التواصل", "#/contact"]] },
+    { k: ["اهلا", "هاي", "سلام", "صباح", "مساء", "ازيك", "هلا"], a: "أهلًا بيك في MRVN!\nأنا هنا أساعدك تستخدم المتجر: اسألني عن الطلب، الشحن، الدفع، المقاسات، الإرجاع — أي حاجة.", l: [] }
+  ];
+  var FALLBACK = 'مش متأكد إني فهمت سؤالك.\nجرب تسأل عن: الطلب، الشحن، الدفع، المقاسات، الإرجاع، الكوبونات — أو اسألني عن المنتجات نفسها: "أرخص حاجة رجالي؟" أو "العروض؟" أو "وصلكم إيه جديد؟" — أو كلم خدمة العملاء وهما يساعدوك.';
+  var CHIPQ = ["إزاي أطلب؟", "الشحن بيوصل في قد إيه؟", "طرق الدفع", "أرخص القطع", "وصلكم إيه جديد؟", "العروض", "أتبع طلبي إزاي؟", "سياسة الإرجاع", "أثبت المتجر كتطبيق"];
+  var GENDER = [["men", ["رجالي", "رجال", "راجل", "للرجال", "شبابي"]], ["women", ["حريمي", "نسائي", "ستات", "للستات", "بنات"]], ["kids", ["اطفال", "للاطفال", "عيال"]]];
+  var gName = { men: "الرجالي", women: "الحريمي", kids: "الأطفال" };
+  var prod = function() {
+    try {
+      var M = window.MRVN;
+      return M && M.State && M.State.products || [];
+    } catch (e) {
+      return [];
+    }
+  };
+  var pname = function(p) {
+    return p.name && (typeof p.name === "string" ? p.name : p.name.ar || p.name.en) || "منتج";
+  };
+  var showProds = function(list, intro) {
+    add(intro + "\n" + list.map(function(p) {
+      return "• " + pname(p) + " — " + p.price + " ج.م";
+    }).join("\n"), "ai", list.slice(0, 3).map(function(p) {
+      return [pname(p), "#/product/" + p.id];
+    }));
+  };
+  var productAnswer = function(q) {
+    var n = norm(q), P = prod();
+    if (!P.length) return false;
+    var has = function(w) {
+      return n.indexOf(norm(w)) > -1;
+    };
+    var g = null;
+    GENDER.forEach(function(x) {
+      x[1].forEach(function(w) {
+        if (has(w)) g = x[0];
+      });
+    });
+    var byG = function(arr2) {
+      return g ? arr2.filter(function(p) {
+        return p.gender === g;
+      }) : arr2;
+    };
+    if (has("ارخص") || has("رخيص") || has("اوفر") || has("سعر اقل")) {
+      var arr = byG(P).slice().sort(function(a, b) {
+        return a.price - b.price;
+      }).slice(0, 3);
+      if (arr.length) showProds(arr, "أرخص القطع" + (g ? " في " + gName[g] : " في المتجر") + ":");
+      return true;
+    }
+    if (has("عرض") || has("عروض") || has("تخفيض") || has("خصومات") || has("خصم") && !has("كوبون") && !has("كود")) {
+      var off = P.filter(function(p) {
+        return p.comparePrice && p.comparePrice > p.price;
+      });
+      if (off.length) showProds(off.slice(0, 3), "العروض الشغالة دلوقتي — السعر قبل الخصم بيتشطب جنب الجديد:");
+      else add("مفيش عروض شغالة دلوقتي — تابع المنشورات، كل جديد بينزل هناك.", "ai", [["المنشورات", "#/posts"]]);
+      return true;
+    }
+    if (has("الاكثر مبيعا") || has("مبيعات") || has("ترند")) {
+      var bs = byG(P).slice().sort(function(a, b) {
+        return (b.sold || 0) - (a.sold || 0);
+      }).slice(0, 3);
+      if (bs.length) showProds(bs, "الأكثر مبيعًا" + (g ? " في " + gName[g] : "") + ":");
+      return true;
+    }
+    if (has("جديد") || has("احدث") || has("وصلكم") || has("وصلكوا")) {
+      var nw = byG(P).slice().sort(function(a, b) {
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      }).slice(0, 3);
+      if (nw.length) showProds(nw, "أحدث القطع" + (g ? " في " + gName[g] : "") + ":");
+      return true;
+    }
+    if (has("عندكم ايه") || has("عندكوا ايه") || has("بتبيعوا") || has("المنتجات") || has("الاقسام")) {
+      var men = P.filter(function(p) {
+        return p.gender === "men";
+      }).length, women = P.filter(function(p) {
+        return p.gender === "women";
+      }).length, kids = P.filter(function(p) {
+        return p.gender === "kids";
+      }).length;
+      add("عندنا " + P.length + " منتج في المتجر:\n• رجالي: " + men + "\n• حريمي: " + women + (kids ? "\n• أطفال: " + kids : "") + "\nواسألني عن أرخص أو أحدث قطعة في أي قسم.", "ai", [["رجالي", "#/category/men"], ["حريمي", "#/category/women"], ["كل الأقسام", "#/categories"]]);
+      return true;
+    }
+    var hits = P.filter(function(p) {
+      return norm(pname(p)).split(/[\s\-]+/).some(function(w) {
+        return w.length > 2 && n.indexOf(w) > -1;
+      });
+    });
+    if (hits.length) {
+      showProds(hits.slice(0, 3), "لقيتلك ده:");
+      return true;
+    }
+    if (g && (has("عايز") || has("محتاج") || has("شوف"))) {
+      var c = P.filter(function(p) {
+        return p.gender === g;
+      }).length;
+      add("قسم " + gName[g] + " فيه " + c + " منتج — افتحه من هنا:", "ai", [["تسوق " + gName[g], "#/category/" + g]]);
+      return true;
+    }
+    return false;
+  };
+  var esc = function(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+  var add = function(txt, who, links) {
+    var d = document.createElement("div");
+    d.className = "asst-m " + (who || "ai");
+    d.innerHTML = esc(txt);
+    if (links && links.length) {
+      var l = document.createElement("div");
+      l.className = "asst-links";
+      links.forEach(function(x) {
+        var a = document.createElement("a");
+        a.href = x[1];
+        a.textContent = x[0];
+        a.addEventListener("click", close);
+        l.appendChild(a);
+      });
+      d.appendChild(l);
+    }
+    MSGS.appendChild(d);
+    MSGS.scrollTop = MSGS.scrollHeight;
+  };
+  var answer = function(q) {
+    if (productAnswer(q)) return;
+    var n = norm(q);
+    var best = null, bs = 0;
+    KB.forEach(function(e) {
+      var s = 0;
+      e.k.forEach(function(w) {
+        if (n.indexOf(norm(w)) > -1) s++;
+      });
+      if (s > bs) {
+        bs = s;
+        best = e;
+      }
+    });
+    if (best) {
+      add(best.a, "ai", best.l);
+    } else {
+      add(FALLBACK, "ai", [["محادثة خدمة العملاء", "#/chat"]]);
+    }
+  };
+  var greeted = false;
+  var open = function() {
+    WRAP.hidden = false;
+    FAB.hidden = true;
+    document.body.style.overflow = "hidden";
+    if (!greeted) {
+      greeted = true;
+      setTimeout(function() {
+        add("أهلًا بيك في MRVN!\nأنا مساعدك هنا — اسألني عن أي حاجة في المتجر: الطلب، الشحن، المقاسات، الدفع، الإرجاع...", "ai");
+      }, 250);
+    }
+    setTimeout(function() {
+      Q.focus();
+    }, 300);
+  };
+  var close = function() {
+    WRAP.hidden = true;
+    FAB.hidden = false;
+    document.body.style.overflow = "";
+  };
+  FAB.addEventListener("click", open);
+  document.getElementById("asst-back").addEventListener("click", close);
+  document.getElementById("asst-x").addEventListener("click", close);
+  CHIPS.innerHTML = "";
+  CHIPQ.forEach(function(c) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c;
+    b.addEventListener("click", function() {
+      add(c, "bo");
+      setTimeout(function() {
+        answer(c);
+      }, 200);
+    });
+    CHIPS.appendChild(b);
+  });
+  FORM.addEventListener("submit", function(e) {
+    e.preventDefault();
+    var v = Q.value.trim();
+    if (!v) return;
+    Q.value = "";
+    add(v, "bo");
+    setTimeout(function() {
+      answer(v);
+    }, 200);
+  });
+  window.addEventListener("load", function() {
+    FAB.hidden = false;
+  });
+  window.MRVN_ASST = { open, close, ask: function(q) {
+    open();
+    add(q, "bo");
+    answer(q);
+  } };
 })();
 </script>
 </body>
