@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v60 --><meta name="mrvn-build" content="v60"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v61 --><meta name="mrvn-build" content="v61"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2312,7 +2312,26 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
   });
   const navigate = async () => {
     window.__navDone = 1;
+    const h0 = location.hash;
     const { name, params } = parseRoute();
+    if (["checkout", "account", "orders", "profile", "chat"].includes(name)) {
+      try {
+        await ensureAuth();
+      } catch (e) {
+      }
+      if (location.hash !== h0) return;
+      if (!Auth.isLoggedIn()) {
+        if (name === "checkout") {
+          needLogin();
+          return;
+        }
+        if (name === "profile") {
+          window.__rep = true;
+          location.replace("#/login");
+          return;
+        }
+      }
+    }
     showPage(name);
     setActiveNav(name);
     window.scrollTo(0, 0);
