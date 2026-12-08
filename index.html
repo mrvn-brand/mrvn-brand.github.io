@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v57 --><meta name="mrvn-build" content="v57"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v60 --><meta name="mrvn-build" content="v60"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2775,13 +2775,14 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       console.warn(e);
     }
   };
+  const SPLASH_MIN = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 2e3;
   const hideSplash = (ms) => setTimeout(() => {
     const s = $("#splash");
     if (s) {
       s.classList.add("is-hidden");
       s.setAttribute("aria-hidden", "true");
     }
-  }, ms);
+  }, Math.max(ms || 0, SPLASH_MIN - performance.now()));
   let __authP = null;
   const ensureAuth = () => {
     if (DB.isDemo) return Promise.resolve(true);
@@ -3251,6 +3252,29 @@ window.addEventListener("error", function(ev) {
   });
   setInterval(cdTick, 1e3);
   window.__postSkel = [1, 2, 3].map(() => '<article class="xp"><div class="xp-in"><div class="xp-av" style="background:#ececec"></div><div class="xp-main"><div style="height:14px;background:#ececec;border-radius:7px;width:45%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:92%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:68%;margin:8px 0"></div><div style="height:110px;background:#f4f4f4;border-radius:12px;margin-top:8px"></div></div></div></article>').join("");
+  window.__updLikes = function(likes) {
+    document.querySelectorAll("article.xp[data-post]").forEach(function(a) {
+      var o = a.dataset.post;
+      var cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+      var mk = o + "_" + (cu && cu.uid ? cu.uid : dev());
+      var lk = likes.some(function(x) {
+        return x.id === mk || x.id === o + "_" + dev();
+      });
+      var n = likes.filter(function(x) {
+        return x.postId === o;
+      }).length;
+      var b = a.querySelector("[data-like]");
+      if (!b) return;
+      b.classList.toggle("on", lk);
+      var sv = b.querySelector("svg");
+      if (sv) {
+        sv.setAttribute("fill", lk ? "#e0245e" : "none");
+        sv.setAttribute("stroke", lk ? "#e0245e" : "currentColor");
+      }
+      var sp = b.querySelector("span");
+      if (sp) sp.textContent = n;
+    });
+  };
   function drawPosts(d, keep) {
     const { posts, replies, likes, set, err, demo, project } = d;
     applyShop(set);
@@ -3286,15 +3310,23 @@ window.addEventListener("error", function(ev) {
     document.querySelectorAll("[data-like]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try {
-        await toggleLike(b.dataset.like);
-        const y = window.scrollY;
-        await render(true);
-        window.scrollTo({ top: y });
+        const was = b.classList.contains("on");
+        const pid = b.dataset.like;
+        const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+        const mk = pid + "_" + (cu && cu.uid ? cu.uid : dev());
+        await toggleLike(pid);
+        let L3 = LIVE.ok.l ? LIVE.l.slice() : lg("post_likes") || [];
+        if (was) {
+          L3 = L3.filter((x) => x.id !== mk && x.id !== pid + "_" + dev());
+        } else if (!L3.some((x) => x.id === mk)) {
+          L3.push({ id: mk, postId: pid });
+        }
+        window.__updLikes(L3);
       } catch (er) {
         console.error(er);
         toast(er && er.code === "like-locked" ? L2("اللايك ده اتعمل من غير حساب ومش بيتراجع", "This like was placed without an account and cannot be removed") : "error", "error");
-        b.disabled = false;
       }
+      b.disabled = false;
     });
     document.querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
       const o = list.find((x) => x.id === b.dataset.share);
@@ -4005,7 +4037,9 @@ window.addEventListener("error", function(ev) {
           applyShop(set);
           applyContent(set);
         }
-        if (/posts|post_replies|post_likes|settings/.test(e.key)) rp();
+        if (e.key === "mrvn_post_likes") {
+          if (window.__updLikes) window.__updLikes(lg("post_likes") || []);
+        } else if (/posts|post_replies|settings/.test(e.key)) rp();
         if (e.key === "mrvn_posts") {
           try {
             M.toast && M.toast(window.L2 ? window.L2("نزل منشور جديد", "New post published") : "نزل منشور جديد");
@@ -4052,7 +4086,8 @@ window.addEventListener("error", function(ev) {
         const wasOn = !!LIVE.ok[k];
         LIVE[k] = s.docs.map((d) => ({ id: d.id, ...d.data() }));
         LIVE.ok[k] = true;
-        rp();
+        if (k === "l" && window.__updLikes) window.__updLikes(LIVE.l);
+        else rp();
         if (k === "p" && wasOn) s.docChanges().forEach((ch) => {
           if (ch.type === "added") {
             try {
@@ -4063,7 +4098,7 @@ window.addEventListener("error", function(ev) {
         });
       }, (e) => console.error(e)));
     };
-    if (isPosts()) window.__startPostsLive();
+    if (window.__startPostsLive) window.__startPostsLive();
   });
   const SUB = ["language", "chat", "report", "orders", "wishlist", "profile", "about", "contact", "faq", "returns", "privacy", "login", "register"];
   var stk = [location.hash || "#/home"];
@@ -4309,7 +4344,8 @@ window.addEventListener("error", function(ev) {
 .asst-m.bo{background:#0a0a0a;color:#fff;align-self:flex-end;border-end-end-radius:4px}
 .asst-m.ai{background:#fff;border:1px solid #ececec;align-self:flex-start;border-end-start-radius:4px}
 .asst-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.asst-links a{display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px}
+.asst-links a,.asst-links button{display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;border:none;font-family:inherit;cursor:pointer}
+.asst-links button.asst-safe{background:#14532d}
 #asst-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:#f6f6f4;flex-shrink:0;scrollbar-width:none}
 #asst-chips::-webkit-scrollbar{display:none}
 #asst-chips button{flex-shrink:0;border:1px solid #d4d4d4;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12.5px;cursor:pointer}
@@ -4349,8 +4385,8 @@ window.addEventListener("error", function(ev) {
     { k: ["خدمه", "عملاء", "اكلم", "تواصل", "واتساب", "مشكله", "شكوي", "حد يرد"], a: "لو محتاج حد يرد عليك شخصيًا:\n• محادثة خدمة العملاء من هنا في المتجر\n• أو بلّغ عن مشكلة في طلبك\nوهنرد عليك في أقرب وقت.", l: [["محادثة خدمة العملاء", "#/chat"], ["صفحة التواصل", "#/contact"]] },
     { k: ["اهلا", "هاي", "سلام", "صباح", "مساء", "ازيك", "هلا"], a: "أهلًا بيك في MRVN!\nأنا هنا أساعدك تستخدم المتجر: اسألني عن الطلب، الشحن، الدفع، المقاسات، الإرجاع — أي حاجة.", l: [] }
   ];
-  var FALLBACK = 'مش متأكد إني فهمت سؤالك.\nجرب تسأل عن: الطلب، الشحن، الدفع، المقاسات، الإرجاع، الكوبونات — أو اسألني عن المنتجات نفسها: "أرخص حاجة رجالي؟" أو "العروض؟" أو "وصلكم إيه جديد؟" — أو كلم خدمة العملاء وهما يساعدوك.';
-  var CHIPQ = ["إزاي أطلب؟", "الشحن بيوصل في قد إيه؟", "طرق الدفع", "أرخص القطع", "وصلكم إيه جديد؟", "العروض", "أتبع طلبي إزاي؟", "سياسة الإرجاع", "أثبت المتجر كتطبيق"];
+  var FALLBACK = 'مش متأكد إني فهمت سؤالك.\nجرب تسأل عن: الطلب، الشحن، الدفع، المقاسات، الإرجاع — أو اسألني عن المنتجات: "أرخص حاجة رجالي؟" أو "العروض؟" — ولو عندك مشكلة في المتجر قول "عندي مشكلة" وهحاول أحلها معاك فورًا.';
+  var CHIPQ = ["إزاي أطلب؟", "الشحن بيوصل في قد إيه؟", "طرق الدفع", "أرخص القطع", "وصلكم إيه جديد؟", "العروض", "عندي مشكلة", "أتبع طلبي إزاي؟", "سياسة الإرجاع", "أثبت المتجر كتطبيق"];
   var GENDER = [["men", ["رجالي", "رجال", "راجل", "للرجال", "شبابي"]], ["women", ["حريمي", "نسائي", "ستات", "للستات", "بنات"]], ["kids", ["اطفال", "للاطفال", "عيال"]]];
   var gName = { men: "الرجالي", women: "الحريمي", kids: "الأطفال" };
   var prod = function() {
@@ -4457,18 +4493,265 @@ window.addEventListener("error", function(ev) {
       var l = document.createElement("div");
       l.className = "asst-links";
       links.forEach(function(x) {
-        var a = document.createElement("a");
-        a.href = x[1];
-        a.textContent = x[0];
-        a.addEventListener("click", close);
-        l.appendChild(a);
+        if (x && x.act) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = x.label;
+          if (x.safe) b.className = "asst-safe";
+          b.addEventListener("click", function() {
+            ACT[x.act] && ACT[x.act](x.arg);
+          });
+          l.appendChild(b);
+        } else {
+          var a = document.createElement("a");
+          a.href = x[1];
+          a.textContent = x[0];
+          a.addEventListener("click", close);
+          l.appendChild(a);
+        }
       });
       d.appendChild(l);
     }
     MSGS.appendChild(d);
     MSGS.scrollTop = MSGS.scrollHeight;
   };
+  var ACT = {
+    reload: function() {
+      add("جاري تحديث المتجر...", "ai");
+      setTimeout(function() {
+        location.reload();
+      }, 400);
+    },
+    cache: function() {
+      add("بنضف الملفات المؤقتة ونحدث — سلة مشترياتك وحسابك محفوظين ومش هيتمسحوا.", "ai");
+      setTimeout(function() {
+        try {
+          if ("caches" in window) {
+            caches.keys().then(function(ks) {
+              return Promise.all(ks.map(function(k) {
+                return caches.delete(k);
+              }));
+            }).then(function() {
+              location.reload();
+            });
+          } else {
+            location.reload();
+          }
+        } catch (e) {
+          location.reload();
+        }
+      }, 500);
+    },
+    login: function() {
+      close();
+      location.hash = "#/login";
+    },
+    orders: function() {
+      close();
+      location.hash = "#/orders";
+      setTimeout(function() {
+        try {
+          window.MRVN && window.MRVN.refreshView && window.MRVN.refreshView();
+        } catch (e) {
+        }
+      }, 800);
+    },
+    notify: function() {
+      add("جاري طلب إذن الإشعارات من المتصفح...", "ai");
+      (async function() {
+        try {
+          if (window.__mrvnPushConfigured && window.__mrvnPushConfigured()) {
+            await window.__mrvnPushEnable("");
+            add("تمام — الإشعارات اشتغلت على الجهاز ده.", "ai");
+            return;
+          }
+          if (!("Notification" in window)) {
+            add("المتصفح ده مش بيدعم الإشعارات.", "ai");
+            return;
+          }
+          var p = await Notification.requestPermission();
+          if (p === "granted") {
+            add("تمام — الإشعارات اتفعلت. هيوصلك كل جديد عن طلباتك والعروض.", "ai");
+          } else if (p === "denied") {
+            add("المتصفح رافض الإشعارات. عشان تفعلها: من إعدادات الموقع في المتصفح ← الإشعارات ← سماح، وبعدين ارجع هنا.", "ai", [["محادثة خدمة العملاء", "#/chat"]]);
+          } else {
+            add("الإذن لسه مش مفعّل — جرب تاني من الإعدادات ← الحساب.", "ai");
+          }
+        } catch (e) {
+          add("حصلت مشكلة أثناء التفعيل — خدمة العملاء تقدر تساعدك.", "ai", [["محادثة خدمة العملاء", "#/chat"]]);
+        }
+      })();
+    },
+    net: function() {
+      (async function() {
+        if (!navigator.onLine) {
+          add("مفيش اتصال بالإنترنت على الجهاز دلوقتي. افتح الواي فاي أو باقة الموبايل وجرب تاني.", "ai");
+          return;
+        }
+        try {
+          var r = await fetch("manifest.json?_=" + Date.now(), { cache: "no-store" });
+          if (r.ok) {
+            add("الإنترنت شغال والمتجر بيرد — المشكلة غالبًا كانت مؤقتة. جرب تحديث الصفحة.", "ai", [{ label: "تحديث المتجر", act: "reload", safe: true }]);
+          } else {
+            add("النت شغال بس المتجر مش بيرد كويس — جرب التحديث، ولو استمرت كلم خدمة العملاء.", "ai", [{ label: "تحديث المتجر", act: "reload", safe: true }, { label: "خدمة العملاء", act: "support", arg: "النت شغال بس المتجر مش بيرد كويس" }]);
+          }
+        } catch (e) {
+          add("الاتصال متقطع — المتجر مش قادر يوصل للسيرفر. جرب شبكة تانية أو استنى شوية.", "ai", [{ label: "إعادة الفحص", act: "net" }]);
+        }
+      })();
+    },
+    support: function(ctx) {
+      close();
+      location.hash = "#/chat";
+      setTimeout(function() {
+        try {
+          var i = document.getElementById("chat-in");
+          if (i && ctx) i.value = ctx;
+        } catch (e) {
+        }
+      }, 900);
+    },
+    flow: function(name) {
+      FLOWS[name] && FLOWS[name]();
+    }
+  };
+  var supp = function(ctx) {
+    return { label: "خدمة العملاء", act: "support", arg: ctx };
+  };
+  var FLOWS = {
+    menu: function() {
+      add("قولي إيه المشكلة وهحاول أحلها معاك فورًا:", "ai", [
+        { label: "الصفحة مش بتحمل", act: "flow", arg: "load" },
+        { label: "مش قادر أسجل دخول", act: "flow", arg: "login" },
+        { label: "السلة فاضية", act: "flow", arg: "cart" },
+        { label: "طلبي مش ظاهر", act: "flow", arg: "order" },
+        { label: "الصور مش بتظهر", act: "flow", arg: "images" },
+        { label: "الإشعارات مش بتوصل", act: "flow", arg: "notif" }
+      ]);
+    },
+    load: function() {
+      add("غالبًا السبب ملفات قديمة متخزنة على الجهاز. هننضفها ونحدث المتجر — ومتقلقش: سلة مشترياتك وحسابك محفوظين ومش هيتمسحوا.", "ai", [
+        { label: "تنظيف الكاش والتحديث", act: "cache", safe: true },
+        { label: "تحديث عادي", act: "reload" },
+        supp("المتجر مش بيحمل أو بيهنج عندي")
+      ]);
+    },
+    login: function() {
+      add("خلّينا نجرب بالترتيب:\n1. افتح صفحة الدخول وجرب بحساب جوجل — بضغطة واحدة وأسهل طريقة.\n2. لو بتسجل بالإيميل، راجع الباسورد.\n3. لو الصفحة نفسها مش شغالة، حدث المتجر الأول.", "ai", [
+        { label: "فتح تسجيل الدخول", act: "login" },
+        { label: "تحديث المتجر", act: "reload", safe: true },
+        supp("مش قادر أسجل دخول لحسابي")
+      ]);
+    },
+    cart: function() {
+      var n = 0;
+      try {
+        n = (JSON.parse(localStorage.getItem("mrvn_cart") || "[]") || []).length;
+      } catch (e) {
+      }
+      if (n > 0) {
+        add("السلة فيها " + n + " منتج محفوظ على الجهاز — التحديث هيرجعها تظهر في صفحة السلة.", "ai", [
+          { label: "تحديث المتجر", act: "reload", safe: true },
+          supp("السلة فيها منتجات بس مش بتظهر في الصفحة")
+        ]);
+      } else {
+        add("السلة فاضية فعلًا. خد بالك: السلة بتتحفظ على الجهاز ده بس — لو كنت بتتسوق من جهاز تاني أو المتصفح مسح بياناته، مش هتلاقيها هنا.", "ai", [
+          ["ابدأ التسوق من جديد", "#/categories"],
+          supp("سلتي ضاعت")
+        ]);
+      }
+    },
+    order: function() {
+      var u = null;
+      try {
+        u = window.MRVN && window.MRVN.Auth && window.MRVN.Auth.current;
+      } catch (e) {
+      }
+      if (!u) {
+        add("عشان تشوف طلباتك لازم تسجل دخول بنفس الحساب اللي طلبت بيه. سجل من هنا:", "ai", [
+          { label: "تسجيل الدخول", act: "login" },
+          supp("مش لاقي طلبي")
+        ]);
+      } else {
+        add("هفتحلك صفحة طلباتك وأعملها تحديث فوري — ولو الطلب لسه متعمل من دقايق ممكن ياخد لحظة يظهر.", "ai", [
+          { label: "فتح طلباتي وتحديثها", act: "orders", safe: true },
+          supp("طلبي مش ظاهر في صفحة طلباتي")
+        ]);
+      }
+    },
+    images: function() {
+      if (!navigator.onLine) {
+        add("مفيش اتصال بالإنترنت دلوقتي — الصور محتاجة نت. افتح الواي فاي أو باقة الموبايل وهتظهر لوحدها.", "ai", [{ label: "إعادة الفحص", act: "flow", arg: "images" }]);
+        return;
+      }
+      add("النت شغال، يبقى غالبًا ملفات قديمة متخزنة. هننضفها ونحدث — سلتك وحسابك محفوظين.", "ai", [
+        { label: "تنظيف الكاش والتحديث", act: "cache", safe: true },
+        supp("صور المنتجات مش بتظهر عندي")
+      ]);
+    },
+    notif: function() {
+      var p = "Notification" in window ? Notification.permission : "unsupported";
+      if (p === "granted") {
+        add("الإشعارات مفعّلة فعلًا على الجهاز ده. لو مش بتوصلك: اتأكد إن وضع عدم الإزعاج مقفول، وجرب تحديث المتجر.", "ai", [
+          { label: "تحديث المتجر", act: "reload", safe: true },
+          supp("الإشعارات مفعلة بس مش بتوصلني")
+        ]);
+      } else if (p === "denied") {
+        add("الإشعارات متقفولة من إعدادات المتصفح نفسه. عشان تفتحها: من شريط العنوان دوس على أيقونة القفل ← أذونات الموقع ← الإشعارات ← سماح، وبعدين ارجع هنا.", "ai", [
+          { label: "جربت — راجع تاني", act: "flow", arg: "notif" },
+          supp("مش عارف أفعل الإشعارات")
+        ]);
+      } else if (p === "unsupported") {
+        add("المتصفح ده مش بيدعم الإشعارات — جرب كروم على الموبايل.", "ai", [supp("المتصفح مش بيدعم الإشعارات")]);
+      } else {
+        add('دوس الزرار ده — المتصفح هيسألك سماح الإشعارات، اختار "سماح":', "ai", [
+          { label: "تفعيل الإشعارات", act: "notify", safe: true },
+          supp("مش قادر أفعل الإشعارات")
+        ]);
+      }
+    },
+    app: function() {
+      var inst = false;
+      try {
+        inst = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      } catch (e) {
+      }
+      if (inst) {
+        add("المتجر متثبت كتطبيق عندك فعلًا. التحديثات بتوصل لوحدها، ولو حابب تحدث دلوقتي نضف الكاش:", "ai", [
+          { label: "تنظيف الكاش والتحديث", act: "cache", safe: true }
+        ]);
+      } else {
+        add('عشان تثبت MRVN كتطبيق: من قائمة المتصفح (⋮ أو مشاركة) اختار "إضافة إلى الشاشة الرئيسية" — هيظهر كأيقونة زي أي تطبيق.', "ai", [
+          supp("عايز مساعدة في تثبيت التطبيق")
+        ]);
+      }
+    }
+  };
+  var TKEYS = [
+    [["مش بتحمل", "مش شغال", "بيهنج", "مش بيفتح", "مش فاتح", "فضا", "شاشه بيضا", "واقف"], "load"],
+    [["مش قادر اسجل", "مش بيدخل", "نسيت الباسورد", "نسيت كلمه", "مش راضي يسجل", "مش عارف اسجل", "مش قادر ادخل"], "login"],
+    [["السله فاضيه", "السله ضاعت", "السله اتمسحت", "منتجاتي اختفت", "السله مش فيها", "السله راحت"], "cart"],
+    [["طلبي مش ظاهر", "مش لاقي طلبي", "طلبي اختفي", "الطلب مش موجود", "طلبي مش موجود", "طلبي راح"], "order"],
+    [["الصور مش", "صور مش", "مفيش صور", "الصور ضاعت", "الصور مختفيه", "الصور مش بتفتح"], "images"],
+    [["اشعار", "اشعارات", "الاشعارات"], "notif"],
+    [["مفيش نت", "النت ضعيف", "النت واقع", "الانترنت", "الواي فاي"], "net"],
+    [["تثبيت التطبيق", "حمل التطبيق", "تحديث التطبيق", "التطبيق مش بيتحدث"], "app"],
+    [["عندي مشكله", "في مشكله", "مشكله في", "مشكله"], "menu"]
+  ];
+  var troubleAnswer = function(q) {
+    var n = norm(q);
+    for (var i = 0; i < TKEYS.length; i++) {
+      for (var j = 0; j < TKEYS[i][0].length; j++) {
+        if (n.indexOf(norm(TKEYS[i][0][j])) > -1) {
+          FLOWS[TKEYS[i][1]]();
+          return true;
+        }
+      }
+    }
+    return false;
+  };
   var answer = function(q) {
+    if (troubleAnswer(q)) return;
     if (productAnswer(q)) return;
     var n = norm(q);
     var best = null, bs = 0;
