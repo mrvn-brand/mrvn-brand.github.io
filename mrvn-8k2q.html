@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN v26 -->
+<head><!-- MRVN v27 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -145,6 +145,7 @@ let fs,au,st;
 
 /* ===== طبقة البيانات (نفس مفاتيح المتجر) ===== */
 const LIVE={};
+const CLEAN=o=>{if(Array.isArray(o))return o.filter(v=>v!==undefined).map(CLEAN);if(o&&Object.getPrototypeOf(o)===Object.prototype){const r={};for(const k in o){if(k==='_no'||o[k]===undefined)continue;r[k]=CLEAN(o[k])}return r}return o};
 const DB={
 async list(c){
   if(!DEMO&&LIVE[c])return LIVE[c];
@@ -153,7 +154,7 @@ async list(c){
 async save(c,o){
   if(DEMO){if(c==='users'){const u=S.get('users',{});u[o.id]=o;S.set('users',u);return}
     const l=S.get(c,[]);const i=l.findIndex(x=>kf(x)===kf(o));i>=0?l[i]=o:l.push(o);S.set(c,l);return}
-  const {_no,...d}=o;await fs.collection(c).doc(String(o.id)).set(_no?{...d,id:_no}:d)},
+  const {_no,...d}=o;await fs.collection(c).doc(String(o.id)).set(CLEAN(_no?{...d,id:_no}:d))},
 async del(c,id){
   if(DEMO){if(c==='users'){const u=S.get('users',{});delete u[id];S.set('users',u);return}S.set(c,S.get(c,[]).filter(x=>kf(x)!==id));return}
   await fs.collection(c).doc(String(id)).delete()},
@@ -445,7 +446,7 @@ window.addStaff=()=>form('موظف جديد',[{k:'name',l:'الاسم',req:1},{k
     const cr=await sec.auth().createUserWithEmailAndPassword(o.email.trim(),o.password);const uid=cr.user.uid;await sec.auth().signOut();
     await fs.collection('staff').doc(uid).set({name:o.name,email:o.email.trim().toLowerCase(),perms:permsOf(o),active:true,createdAt:new Date().toISOString()});logEv('staff-add',o.email)}
   catch(e){if(e.code==='auth/email-already-in-use')throw new Error('الإيميل ده مسجل قبل كده');if(e.code==='auth/operation-not-allowed')throw new Error('فعّل Email/Password في Firebase Authentication');throw e}});
-window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلاحيات '+s.name,[{k:'name',l:'الاسم',req:1},...permFields(),{k:'active',l:'نشط (يقدر يدخل)',t:'check'}],{name:s.name,active:s.active,...Object.fromEntries(PERMS.map(p=>['p_'+p[0],!!s.perms?.[p[0]]]))},async o=>{await fs.collection('staff').doc(id).set({...(({id:_i,...r})=>r)(s),name:o.name,perms:permsOf(o),active:o.active},{merge:true});logEv('staff-edit',s.email)})};
+window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلاحيات '+s.name,[{k:'name',l:'الاسم',req:1},...permFields(),{k:'active',l:'نشط (يقدر يدخل)',t:'check'}],{name:s.name,active:s.active,...Object.fromEntries(PERMS.map(p=>['p_'+p[0],!!s.perms?.[p[0]]]))},async o=>{await fs.collection('staff').doc(id).set(CLEAN({...(({id:_i,...r})=>r)(s),name:o.name,perms:permsOf(o),active:o.active}),{merge:true});logEv('staff-edit',s.email)})};
 window.delStaff=async id=>{const s=C.staff.find(x=>x.id===id);if(!confirm('حذف صلاحيات '+s.email+'؟ (حسابه يفضل في Firebase Authentication ومش هيقدر يدخل اللوحة)'))return;await fs.collection('staff').doc(id).delete();logEv('staff-del',s.email);go();toast('تم الحذف')};
 
 /* المنشورات */
