@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v64 --><meta name="mrvn-build" content="v64"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v65 --><meta name="mrvn-build" content="v65"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -45,6 +45,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* ===== SPLASH ===== */
 .splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0a0a0a;color:#fff;display:grid;place-items:center;transition:opacity .6s,visibility .6s}
 .splash.is-hidden{opacity:0;visibility:hidden}
+#splash{display:none!important}
 .splash__inner{text-align:center}
 .splash__logo{font-family:'Sora',sans-serif;font-size:clamp(40px,10vw,72px);font-weight:800;letter-spacing:.35em;padding-inline-start:.35em;direction:ltr;display:flex;justify-content:center}
 .splash__logo span{opacity:0;transform:translateY(18px);animation:splashIn .7s cubic-bezier(.22,.9,.28,1) forwards}
@@ -3026,7 +3027,7 @@ window.addEventListener("error", function(ev) {
     } catch (e) {
     }
   })();
-  document.head.insertAdjacentHTML("beforeend", "<style>#pg-feed img[loading=lazy]:not(.ld){opacity:1!important}#pg-feed img.ld{transition:none!important}</style>");
+  document.head.insertAdjacentHTML("beforeend", "<style>#pg-feed img[loading=lazy]:not(.ld){opacity:1!important}#pg-feed img.ld{transition:none!important}@keyframes xphl{0%,60%{background:#fff4c2}100%{background:transparent}}.xp.xp-hl{animation:xphl 2.6s ease-out}</style>");
   (_a = $(".desktop-nav")) == null ? void 0 : _a.insertAdjacentHTML("beforeend", '<a href="#/posts" class="ax-posts"></a>');
   const labels = () => document.querySelectorAll(".ax-posts").forEach((a) => a.textContent = L2("المنشورات", "Posts"));
   window.__labels = labels;
@@ -3288,6 +3289,37 @@ window.addEventListener("error", function(ev) {
   });
   setInterval(cdTick, 1e3);
   window.__postSkel = [1, 2, 3].map(() => '<article class="xp"><div class="xp-in"><div class="xp-av" style="background:#ececec"></div><div class="xp-main"><div style="height:14px;background:#ececec;border-radius:7px;width:45%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:92%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:68%;margin:8px 0"></div><div style="height:110px;background:#f4f4f4;border-radius:12px;margin-top:8px"></div></div></div></article>').join("");
+  window.__focusPost = function() {
+    try {
+      var m = location.hash.match(/^#\/?posts\/([^/?]+)/);
+      if (!m) {
+        window.__fpDone = null;
+        return;
+      }
+      var id = decodeURIComponent(m[1]);
+      if (window.__fpDone === id) return;
+      var a = null;
+      document.querySelectorAll("#pg-feed article[data-post]").forEach(function(x) {
+        if (x.dataset.post === id) a = x;
+      });
+      if (!a) return;
+      window.__fpDone = id;
+      var go = function() {
+        a.scrollIntoView({ block: "center" });
+      };
+      go();
+      setTimeout(go, 500);
+      a.classList.add("xp-hl");
+      setTimeout(function() {
+        a.classList.remove("xp-hl");
+      }, 2600);
+    } catch (e) {
+      console.warn("focusPost", e);
+    }
+  };
+  window.addEventListener("hashchange", function() {
+    if (!/^#\/?posts\/[^/?]/.test(location.hash)) window.__fpDone = null;
+  });
   window.__updLikes = function(likes) {
     document.querySelectorAll("article.xp[data-post]").forEach(function(a) {
       var o = a.dataset.post;
@@ -3367,7 +3399,7 @@ window.addEventListener("error", function(ev) {
     document.querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
       const o = list.find((x) => x.id === b.dataset.share);
       if (!o) return;
-      const url = location.href.split("#")[0] + "#/posts";
+      const url = location.href.split("#")[0] + "#/posts/" + encodeURIComponent(o.id);
       const text = (MLOC(o, "text") || "").slice(0, 200);
       try {
         if (navigator.share) {
@@ -3421,6 +3453,7 @@ window.addEventListener("error", function(ev) {
     cdTick();
     labels();
     if (!keep) window.scrollTo({ top: 0 });
+    if (window.__focusPost) window.__focusPost();
   }
   async function render(keep) {
     if (!isPosts()) return;
