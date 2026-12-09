@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN v24 -->
+<head><!-- MRVN v26 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -24,7 +24,7 @@ input[type=checkbox]{width:20px;height:20px;padding:0}
 .lbox{background:var(--card);border-radius:14px;padding:32px;width:min(380px,100%);display:grid;gap:14px;border:1px solid var(--line)}
 .lbox h1{font-size:26px;letter-spacing:.3em;text-align:center;font-weight:800}
 .lbox p{color:var(--mut);text-align:center;font-size:13px}
-#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh;align-content:start}
 aside{background:var(--ink);color:#d8d8d4;padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
 aside .brand{font-size:20px;font-weight:800;letter-spacing:.3em;color:#fff;padding:0 12px 16px}
 aside a{display:block;padding:10px 12px;border-radius:8px;cursor:pointer}
@@ -445,7 +445,7 @@ window.addStaff=()=>form('موظف جديد',[{k:'name',l:'الاسم',req:1},{k
     const cr=await sec.auth().createUserWithEmailAndPassword(o.email.trim(),o.password);const uid=cr.user.uid;await sec.auth().signOut();
     await fs.collection('staff').doc(uid).set({name:o.name,email:o.email.trim().toLowerCase(),perms:permsOf(o),active:true,createdAt:new Date().toISOString()});logEv('staff-add',o.email)}
   catch(e){if(e.code==='auth/email-already-in-use')throw new Error('الإيميل ده مسجل قبل كده');if(e.code==='auth/operation-not-allowed')throw new Error('فعّل Email/Password في Firebase Authentication');throw e}});
-window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلاحيات '+s.name,[{k:'name',l:'الاسم',req:1},...permFields(),{k:'active',l:'نشط (يقدر يدخل)',t:'check'}],{name:s.name,active:s.active,...Object.fromEntries(PERMS.map(p=>['p_'+p[0],!!s.perms?.[p[0]]]))},async o=>{await fs.collection('staff').doc(id).set({...s,id:undefined,name:o.name,perms:permsOf(o),active:o.active},{merge:true});logEv('staff-edit',s.email)})};
+window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلاحيات '+s.name,[{k:'name',l:'الاسم',req:1},...permFields(),{k:'active',l:'نشط (يقدر يدخل)',t:'check'}],{name:s.name,active:s.active,...Object.fromEntries(PERMS.map(p=>['p_'+p[0],!!s.perms?.[p[0]]]))},async o=>{await fs.collection('staff').doc(id).set({...(({id:_i,...r})=>r)(s),name:o.name,perms:permsOf(o),active:o.active},{merge:true});logEv('staff-edit',s.email)})};
 window.delStaff=async id=>{const s=C.staff.find(x=>x.id===id);if(!confirm('حذف صلاحيات '+s.email+'؟ (حسابه يفضل في Firebase Authentication ومش هيقدر يدخل اللوحة)'))return;await fs.collection('staff').doc(id).delete();logEv('staff-del',s.email);go();toast('تم الحذف')};
 
 /* المنشورات */
