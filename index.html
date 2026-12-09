@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v68 --><meta name="mrvn-build" content="v68"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v69 --><meta name="mrvn-build" content="v69"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2958,6 +2958,8 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
 })();
 </script>
 <script>window.MRVN_WORKER_URL = "";
+/* رابط AI worker: أو حطّه في ملف ai.json في نفس المتجر — الاتنين شغالين */
+window.MRVN_AI_URL = "https://mrvnai.abdulrahmanahmed1543.workers.dev";
 (function() {
   var VAPID_PUBLIC = "BA94YWsP3dY92SyaYVBBySHnMeXbby4qVyf9idAwrdXa6Uvhhiv3nAsKOb7d3FuJ2pKxFX209ngHI6gsIPlJEaA";
   window.MRVN_ORDER_KEY = "WgR8E7Hifj0KHzlAHzq0I_phcRKe2OxI";
@@ -4421,12 +4423,15 @@ window.addEventListener("error", function(ev) {
 #asst-in{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #eee;background:#fff;flex-shrink:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 #asst-in input{flex:1;border:1px solid #ddd;border-radius:99px;padding:10px 14px;font-family:inherit;font-size:13.5px}
 #asst-in button{background:#0a0a0a;color:#fff;border:none;border-radius:99px;padding:0 18px;font-family:inherit;font-weight:700;cursor:pointer}
+#asst-in button[disabled]{opacity:.45}
+.asst-m.asst-typing{color:#8a8a8a;letter-spacing:3px;padding-inline:14px;animation:asstPulse 1.1s ease-in-out infinite}
+@keyframes asstPulse{0%,100%{opacity:.45}50%{opacity:1}}
 </style>
 <button id="asst-fab" aria-label="مساعد MRVN" hidden>✦</button>
 <div id="asst-wrap" hidden>
   <div id="asst-back"></div>
   <div id="asst-sheet" role="dialog" aria-label="مساعد MRVN">
-    <div id="asst-hd"><div class="asst-av">✦</div><div><b id="asst-title">مساعد MRVN</b><small id="asst-sub">اسأل عن الطلب والشحن والمقاسات</small></div><button id="asst-x" aria-label="إغلاق">✕</button></div>
+    <div id="asst-hd"><div class="asst-av">✦</div><div><b id="asst-title">مساعد MRVN</b><small id="asst-sub">اسألني أي حاجة عن المتجر</small></div><button id="asst-x" aria-label="إغلاق">✕</button></div>
     <div id="asst-msgs"></div>
     <div id="asst-chips"></div>
     <form id="asst-in"><input id="asst-q" autocomplete="off" placeholder="اكتب سؤالك..."><button type="submit">إرسال</button></form>
@@ -4455,7 +4460,7 @@ window.addEventListener("error", function(ev) {
     { k: ["اهلا", "هاي", "سلام", "صباح", "مساء", "ازيك", "هلا"], a: "أهلًا بيك في MRVN!\nأنا هنا أساعدك تستخدم المتجر: اسألني عن الطلب، الشحن، الدفع، المقاسات، الإرجاع — أي حاجة.", l: [] }
   ];
   var FALLBACK = 'مش متأكد إني فهمت سؤالك.\nجرب تسأل عن: الطلب، الشحن، الدفع، المقاسات، الإرجاع — أو اسألني عن المنتجات: "أرخص حاجة رجالي؟" أو "العروض؟" — ولو عندك مشكلة في المتجر قول "عندي مشكلة" وهحاول أحلها معاك فورًا.';
-  var CHIPQ = ["إزاي أطلب؟", "الشحن بيوصل في قد إيه؟", "طرق الدفع", "أرخص القطع", "وصلكم إيه جديد؟", "العروض", "عندي مشكلة", "أتبع طلبي إزاي؟", "سياسة الإرجاع", "أثبت المتجر كتطبيق"];
+  var CHIPQ = ["عايز قميص", "إيه أرخص تيشيرت؟", "عايز إطلالة كاجوال", "إزاي أطلب؟", "الشحن بيوصل في قد إيه؟", "طرق الدفع", "وصلكم إيه جديد؟", "العروض", "عندي مشكلة", "أتبع طلبي إزاي؟", "سياسة الإرجاع", "أثبت المتجر كتطبيق"];
   var GENDER = [["men", ["رجالي", "رجال", "راجل", "للرجال", "شبابي"]], ["women", ["حريمي", "نسائي", "ستات", "للستات", "بنات"]], ["kids", ["اطفال", "للاطفال", "عيال"]]];
   var gName = { men: "الرجالي", women: "الحريمي", kids: "الأطفال" };
   var prod = function() {
@@ -4819,7 +4824,7 @@ window.addEventListener("error", function(ev) {
     }
     return false;
   };
-  var answer = function(q) {
+  var localAnswer = function(q) {
     if (troubleAnswer(q)) return;
     if (productAnswer(q)) return;
     var n = norm(q);
@@ -4840,16 +4845,164 @@ window.addEventListener("error", function(ev) {
       add(FALLBACK, "ai", [["محادثة خدمة العملاء", "#/chat"]]);
     }
   };
+
+  /* ===== AI layer: Cloudflare Workers AI. المحرك القديم فوق بيفضل شغال كخطة بديلة. ===== */
+  var AI_URL = String(window.MRVN_AI_URL || "").replace(/\/+$/, "");
+  var AI = { hist: [], busy: false, off: false, sent: 0, boot: null };
+  var aiBoot = function() {
+    if (AI.boot) return AI.boot;
+    if (AI_URL) {
+      AI.boot = Promise.resolve(AI_URL);
+      return AI.boot;
+    }
+    AI.boot = fetch("ai.json?_=" + Date.now(), { cache: "no-store" }).then(function(r) {
+      return r.ok ? r.json() : null;
+    }).then(function(j) {
+      var u = j && (j.url || j.ai || "");
+      if (u && /^https?:\/\//.test(u)) AI_URL = String(u).replace(/\/+$/, "");
+      return AI_URL;
+    }).catch(function() {
+      return "";
+    });
+    return AI.boot;
+  };
+  var aiDev = function() {
+    try {
+      var k = "mrvn_ai_dev", v = localStorage.getItem(k);
+      if (!v) {
+        v = "d" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) {
+      return "anon";
+    }
+  };
+  var aiOn = function() {
+    return !!AI_URL && !AI.off && AI.sent < 60 && navigator.onLine !== false;
+  };
+  var aiCat = function() {
+    var P = prod() || [], out = [];
+    for (var i = 0; i < P.length && out.length < 60; i++) {
+      var p = P[i];
+      if (!p || p.visible === false) continue;
+      var d = p.desc ? typeof p.desc === "string" ? p.desc : p.desc.ar || p.desc.en || "" : "";
+      out.push({
+        n: pname(p),
+        price: p.price,
+        was: p.comparePrice || 0,
+        g: p.gender || "",
+        cat: p.category || "",
+        sizes: (p.sizes || []).join(","),
+        stock: p.stock || 0,
+        d: d
+      });
+    }
+    return out;
+  };
+  var aiTyping = function() {
+    var d = document.createElement("div");
+    d.className = "asst-m ai asst-typing";
+    d.textContent = "● ● ●";
+    MSGS.appendChild(d);
+    MSGS.scrollTop = MSGS.scrollHeight;
+    return d;
+  };
+  var aiLinks = function(text) {
+    var P = prod() || [], out = [], seen = {}, nt = norm(text);
+    for (var i = 0; i < P.length && out.length < 3; i++) {
+      var p = P[i], nm = norm(pname(p));
+      if (!nm || seen[p.id]) continue;
+      if (nt.indexOf(nm) > -1) {
+        seen[p.id] = 1;
+        out.push([pname(p), "#/product/" + p.id]);
+      }
+    }
+    return out;
+  };
+  var aiAsk = function(q, done) {
+    var t = aiTyping(), ctl = null, timer = null, settled = false;
+    AI.busy = true;
+    AI.sent++;
+    AI.hist.push({ role: "user", content: q });
+    var hist = AI.hist.slice(-9, -1);
+    var finish = function(ok) {
+      if (settled) return;
+      settled = true;
+      AI.busy = false;
+      if (timer) clearTimeout(timer);
+      if (t && t.parentNode) t.parentNode.removeChild(t);
+      done(ok);
+    };
+    try {
+      if (typeof AbortController !== "undefined") {
+        ctl = new AbortController();
+        timer = setTimeout(function() {
+          ctl.abort();
+        }, 15000);
+      }
+      fetch(AI_URL + "/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({
+          q: q,
+          lang: document.documentElement.lang || "ar",
+          dev: aiDev(),
+          loggedIn: !!(window.MRVN && window.MRVN.Auth && window.MRVN.Auth.current),
+          history: hist,
+          cat: aiCat()
+        })
+      }).then(function(r) {
+        if (!r.ok) throw new Error("http" + r.status);
+        return r.json();
+      }).then(function(j) {
+        if (!j || !j.reply) throw new Error("empty");
+        if (!j.refuse) {
+          AI.hist.push({ role: "assistant", content: j.reply });
+          AI.hist = AI.hist.slice(-8);
+        }
+        finish(true);
+        add(j.reply, "ai", j.refuse ? [] : aiLinks(j.reply));
+      }).catch(function() {
+        AI.hist = AI.hist.slice(0, -1);
+        if (AI.sent >= 60) AI.off = true;
+        finish(false);
+      });
+    } catch (e) {
+      AI.hist = AI.hist.slice(0, -1);
+      finish(false);
+    }
+  };
+  var answer = function(q) {
+    var go = function() {
+      if (!aiOn()) {
+        localAnswer(q);
+        return;
+      }
+      aiAsk(q, function(ok) {
+        if (!ok) localAnswer(q);
+      });
+    };
+    if (AI_URL) {
+      go();
+      return;
+    }
+    Promise.race([aiBoot(), new Promise(function(res) {
+      setTimeout(function() {
+        res("");
+      }, 1500);
+    })]).then(go).catch(go);
+  };
   var greeted = false;
   var open = function() {
+    aiBoot();
     WRAP.hidden = false;
     FAB.hidden = true;
     document.body.style.overflow = "hidden";
     if (!greeted) {
       greeted = true;
-      setTimeout(function() {
-        add("أهلًا بيك في MRVN!\nأنا مساعدك هنا — اسألني عن أي حاجة في المتجر: الطلب، الشحن، المقاسات، الدفع، الإرجاع...", "ai");
-      }, 250);
+      add("أهلًا بيك في MRVN!\nأنا مساعدك — اسألني عن أي حاجة في المتجر: عايز قميص؟ عايز إطلالة كاملة؟ إيه أرخص تيشيرت؟ المقاسات، الشحن، الطلب...", "ai");
     }
     setTimeout(function() {
       Q.focus();
@@ -4869,6 +5022,7 @@ window.addEventListener("error", function(ev) {
     b.type = "button";
     b.textContent = c;
     b.addEventListener("click", function() {
+      if (AI.busy) return;
       add(c, "bo");
       setTimeout(function() {
         answer(c);
@@ -4878,6 +5032,7 @@ window.addEventListener("error", function(ev) {
   });
   FORM.addEventListener("submit", function(e) {
     e.preventDefault();
+    if (AI.busy) return;
     var v = Q.value.trim();
     if (!v) return;
     Q.value = "";
