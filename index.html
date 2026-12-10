@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v70 --><meta name="mrvn-build" content="v70"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v69 --><meta name="mrvn-build" content="v69"><meta name="theme-color" content="#0a0a0a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4826,6 +4826,7 @@ window.addEventListener("error", function(ev) {
   };
   /* ===== إعدادات المساعد من اللوحة + سجل الأسئلة. لو فشل أي حاجة، المساعد يكمل عادي. ===== */
   var AI_FLAG = { on: true, at: 0, extra: "" };
+  var flagKnown = false;
   var PEND = { q: "", done: true, src: "ai" };
   var aiFS = function() {
     try {
@@ -4864,9 +4865,11 @@ window.addEventListener("error", function(ev) {
     AI_FLAG.on = !(d && d.enabled === false);
     AI_FLAG.extra = d && typeof d.extra === "string" ? d.extra.slice(0, 2000) : "";
     AI_FLAG.at = Date.now();
+    flagKnown = true;
     try {
       localStorage.setItem("mrvn_ai_flag", JSON.stringify({ on: AI_FLAG.on, x: AI_FLAG.extra, t: AI_FLAG.at }));
     } catch (e) {}
+    try { aiGate(); } catch (e) {}
   };
   var aiFlagRead = function() {
     try {
@@ -4874,6 +4877,7 @@ window.addEventListener("error", function(ev) {
       if (c && typeof c.on === "boolean" && Date.now() - (c.t || 0) < 180000) {
         AI_FLAG.on = c.on;
         AI_FLAG.extra = typeof c.x === "string" ? c.x.slice(0, 2000) : "";
+        flagKnown = true;
       }
     } catch (e) {}
     var fs = aiFS();
@@ -5026,6 +5030,7 @@ window.addEventListener("error", function(ev) {
           loggedIn: !!(window.MRVN && window.MRVN.Auth && window.MRVN.Auth.current),
           history: hist,
           cat: aiCat(),
+          on: AI_FLAG.on !== false,
           x: AI_FLAG.extra || ""
         })
       }).then(function(r) {
@@ -5050,6 +5055,7 @@ window.addEventListener("error", function(ev) {
     }
   };
   var answer = function(q) {
+    if (AI_FLAG.on === false) return;
     PEND.q = q;
     PEND.done = false;
     PEND.src = "ai";
@@ -5074,6 +5080,7 @@ window.addEventListener("error", function(ev) {
   };
   var greeted = false;
   var open = function() {
+    if (AI_FLAG.on === false) return;
     aiBoot();
     WRAP.hidden = false;
     FAB.hidden = true;
@@ -5090,6 +5097,16 @@ window.addEventListener("error", function(ev) {
     WRAP.hidden = true;
     FAB.hidden = false;
     document.body.style.overflow = "";
+  };
+  var aiGate = function() {
+    if (AI_FLAG.on === false) {
+      try { if (!WRAP.hidden) close(); } catch (e) {}
+      try { WRAP.hidden = true; WRAP.style.display = "none"; } catch (e) {}
+      try { FAB.hidden = true; FAB.style.display = "none"; } catch (e) {}
+      try { document.body.style.overflow = ""; } catch (e) {}
+    } else {
+      try { WRAP.style.display = ""; FAB.style.display = ""; } catch (e) {}
+    }
   };
   FAB.addEventListener("click", open);
   document.getElementById("asst-back").addEventListener("click", close);
@@ -5120,7 +5137,14 @@ window.addEventListener("error", function(ev) {
     }, 200);
   });
   window.addEventListener("load", function() {
-    FAB.hidden = false;
+    if (AI_FLAG.on === false) { aiGate(); return; }
+    if (flagKnown) { FAB.hidden = false; return; }
+    var n = 0, t = setInterval(function() {
+      if (flagKnown || ++n > 6) {
+        clearInterval(t);
+        if (AI_FLAG.on === false) aiGate(); else FAB.hidden = false;
+      }
+    }, 200);
   });
   aiFlagBoot();
   window.MRVN_ASST = { open, close, ask: function(q) {
