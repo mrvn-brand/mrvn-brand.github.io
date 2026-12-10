@@ -129,7 +129,7 @@ const DEMO=!CFG.projectId;
 const OWNER_EMAIL='abdulrahmanahmed1543@gmail.com';
 let ME={role:'owner',perms:{}};
 const can=p=>ME.role==='owner'||!!(ME.perms&&ME.perms[p]);
-const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',areas:'orders',customers:'customers',messages:'messages',issues:'messages',chat:'chat',contact:'messages',posts:'posts',notifs:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
+const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',areas:'orders',customers:'customers',messages:'messages',issues:'messages',chat:'chat',ai:'owner',contact:'messages',posts:'posts',notifs:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
 const vOK=v=>{const p=VIEWP[v];return p==='*'||(p==='owner'?ME.role==='owner':can(p))};
 const DEFAULT_PASS='admin123'; // كلمة مرور الوضع التجريبي، غيّرها من الإعدادات
 
@@ -219,7 +219,7 @@ window.upl=btn=>{const ta=btn.parentElement.querySelector('textarea'),i=document
   i.onchange=async()=>{if(!i.files.length)return;btn.disabled=true;btn.textContent='جارٍ المعالجة...';try{const u=await Promise.all([...i.files].map(f=>shrink(f)));const all=(ta.value.trim()?ta.value.trim()+'\n':'')+u.join('\n');if(all.length>880000){toast('الصور كبيرة على مستند واحد. قلل عدد الصور (الحد حوالي 4 صور)',1)}else{ta.value=all;pv(ta)}}catch(e){toast(e.message,1)}btn.disabled=false;btn.textContent='+ اختر صور من الجهاز'};i.click()};
 
 /* ===== التنقل ===== */
-const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['areas','مناطق التوصيل'],['coupons','الكوبونات'],['customers','العملاء'],['issues','المشكلات'],['chat','المحادثات'],['posts','المنشورات'],['notifs','الإشعارات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
+const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['areas','مناطق التوصيل'],['coupons','الكوبونات'],['customers','العملاء'],['issues','المشكلات'],['chat','المحادثات'],['ai','المساعد الذكي'],['posts','المنشورات'],['notifs','الإشعارات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
 let NAV=NAVALL;
 const buildNav=()=>{NAV=NAVALL.filter(n=>vOK(n[0]));$('#nav').innerHTML=`<div class="brand">MRVN</div>`+NAV.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')+`<a class="out" onclick="logout()">خروج</a>`;
   document.querySelectorAll('#nav a[data-v]').forEach(a=>a.onclick=()=>location.hash='#'+a.dataset.v);refreshBadge()};
@@ -236,6 +236,72 @@ const byDate=l=>l.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.create
 
 /* ===== الصفحات ===== */
 const V={};
+
+/* ===== المساعد الذكي ===== */
+V.ai=async()=>{
+  if(DEMO)return head('المساعد الذكي')+'<div class="empty">القسم ده محتاج ربط Firebase (مش بيشتغل في الوضع التجريبي).</div>';
+  let on=true,extra='',upd='',err='';
+  try{
+    const d=await fs.collection('ai_settings').doc('main').get();
+    if(d.exists){const x=d.data()||{};on=x.enabled!==false;extra=String(x.extra||'');upd=x.updatedAt||''}
+  }catch(e){}
+  let logs=[];
+  try{
+    const s=await fs.collection('ai_logs').orderBy('ts','desc').limit(50).get();
+    logs=s.docs.map(d=>d.data()||{});
+  }catch(e){err=e.code||e.message||'خطأ'}
+  const rows=logs.map(m=>{
+    const t=m.ts?new Date(Number(m.ts)):(m.at?new Date(m.at):null);
+    return `<div class="card" style="padding:12px 14px;margin-bottom:8px">
+      <div style="font-weight:700;margin-bottom:6px;word-break:break-word">${esc(m.q||'')}</div>
+      <div style="color:#333;line-height:1.8;white-space:pre-wrap;word-break:break-word">${esc(m.a||'')}</div>
+      <div style="color:var(--mut);font-size:12px;margin-top:8px">${fdate(t)}${m.src==='local'?' · الرد الجاهز':''}</div>
+    </div>`;
+  }).join('');
+  return head('المساعد الذكي')+
+    `<div class="card" style="padding:16px;margin-bottom:14px">
+      <label class="chk" style="cursor:pointer;align-items:center;border:0;padding:0">
+        <input type="checkbox" id="ai-on" ${on?'checked':''} onchange="aiSwitch(this)">
+        <b>المساعد الذكي شغال في المتجر</b>
+      </label>
+      <div style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9">لما تقفله، الزبون يكمّل مع المساعد العادي بالردود الجاهزة بدل الذكاء الاصطناعي، والأيقونة تفضل موجودة.${upd?'<br>آخر تغيير: '+fdate(new Date(upd)):''}</div>
+    </div>
+    <h3>كلام المساعد</h3>
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      <div style="color:var(--mut);font-size:12px;line-height:1.9;margin-bottom:8px">اكتب هنا اللي عايز المساعد يقوله أو يلتزم بيه: أسلوب الكلام، جُمل ترحيب، ردود جاهزة، عروض، أي حاجة. الكلام ده بيتضاف لتعليماته في كل رد. (2000 حرف)</div>
+      <textarea id="ai-extra" rows="7" maxlength="2000" placeholder="مثال: قول للزبون إن الشحن مجاني فوق 1500 ج.م، واشكره في آخر كل رد.">${esc(extra)}</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <small id="ai-cnt" dir="ltr" style="color:var(--mut);display:inline-block">${extra.length} / 2000</small>
+        <button class="btn" onclick="aiSaveExtra()">حفظ الكلام</button>
+      </div>
+      <div style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9">ملاحظة: الكلام ده مش بيقدر يغيّر قواعد الرفض — المساعد هيفضل يرفض أي سؤال عن المطور أو الكود أو لوحة التحكم أو المفاتيح أو بيانات عملاء تانية.</div>
+    </div>
+    <h3>آخر 50 سؤال</h3>`+
+    (err?`<div class="card" style="padding:16px;color:var(--bad)">تعذّر قراءة السجل (${esc(err)}). راجع قواعد Firestore.</div>`
+      :logs.length?rows:'<div class="tw"><div class="empty">مفيش أسئلة متسجلة لسه.</div></div>');
+};
+window.aiSwitch=async el=>{
+  const on=!!el.checked;
+  el.disabled=true;
+  try{
+    await fs.collection('ai_settings').doc('main').set({enabled:on,updatedAt:new Date().toISOString(),by:(au&&au.currentUser?au.currentUser.email:'')},{merge:true});
+    try{logEv(on?'ai-on':'ai-off',on?'تشغيل المساعد':'إيقاف المساعد')}catch(e){}
+    toast(on?'المساعد الذكي اتشغل':'المساعد الذكي اتقفل');
+  }catch(e){
+    el.checked=!on;
+    toast('تعذر الحفظ: '+(e.code||e.message),1);
+  }
+  el.disabled=false;
+};
+window.aiSaveExtra=async()=>{
+  const ta=$('#ai-extra');if(!ta)return;
+  const v=String(ta.value||'').slice(0,2000);
+  try{
+    await fs.collection('ai_settings').doc('main').set({extra:v,updatedAt:new Date().toISOString(),by:(au&&au.currentUser?au.currentUser.email:'')},{merge:true});
+    try{logEv('ai-extra','تعديل كلام المساعد')}catch(e){}
+    toast('تم حفظ كلام المساعد');
+  }catch(e){toast('تعذر الحفظ: '+(e.code||e.message),1)}
+};
 V.dash=async()=>{await load('orders','products','users');
   const ok=C.orders.filter(o=>o.status!=='cancelled');const low=C.products.filter(p=>(p.stock||0)<=5);
   const card=(l,v)=>`<div class="card"><small>${l}</small><b>${v}</b></div>`;
@@ -658,5 +724,6 @@ window.pushU = function(uid){
 };
 })();
 </script>
+<script>document.addEventListener('input',function(e){if(e.target&&e.target.id==='ai-extra'){var c=document.getElementById('ai-cnt');if(c)c.textContent=e.target.value.length+' / 2000'}});</script>
 </body>
 </html>
