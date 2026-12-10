@@ -238,6 +238,12 @@ const byDate=l=>l.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.create
 const V={};
 
 /* ===== المساعد الذكي ===== */
+const AIDEF = "استخدم الجمل دي زي ما هي، متغيرهاش ومتزوّدش عليها. لو العميل سأل بإنجليزي أو تركي، ترجمها بنفس المعنى.\n\n- «الشحن بكام؟» أو «امتى توصل الطلبية؟» → «التوصيل من 2 لـ 5 أيام عمل حسب المحافظة، والشحن 60 ج.م ومجاني للطلبات فوق 1500 ج.م.»\n- «بتقبلوا دفع إيه؟» → «الدفع عند الاستلام كاش بس.»\n- «إزاي أطلب؟» → «اختار المنتج، وبعدين اللون والمقاس، ودوس «أضف إلى السلة»، وبعدين «إتمام الطلب»، واكتب بياناتك واختار منطقتك.»\n- «المقاسات إيه؟» أو «مقاسي إيه؟» → «المقاسات في صفحة كل منتج. لو محتار بين مقاسين، الأريح تختار الأكبر.»\n- «أرجع أو أستبدل إزاي؟» → «تقدر تستبدل أو ترجع خلال 14 يوم من الاستلام، بشرط المنتج يكون بحالته الأصلية.»\n- «في كوبون؟» → «اكتب الكود في السلة أو في خطوة الدفع وهيتطبق فورًا. الأكواد الجديدة بتنزل في المنشورات.»\n- «أتابع طلبي إزاي؟» → «من «حسابي» ← «طلباتي» هتشوف حالة طلبك: اتأكد، بيتجهز، خرج للتوصيل، اتسلّم.»\n- «أثبت المتجر إزاي؟» → «من قائمة المتصفح (⋮ أو مشاركة) اختار «إضافة إلى الشاشة الرئيسية»، وهيشتغل كأنه تطبيق.»\n- «أكلم مين؟» → «من محادثة خدمة العملاء جوه المتجر، أو صفحة «تواصل معنا»، أو بلّغ عن مشكلة في طلبك.»\n- أي سؤال بره المتجر → «أنا مساعد MRVN، وبساعدك في حاجات المتجر بس. تحب أساعدك في منتج أو طلب؟»";
+const aiIsDef = v => { const s = String(v||'').trim(); return !s || s === AIDEF.trim(); };
+const aiNote = v => aiIsDef(v)
+  ? {t:'ده الكلام الافتراضي اللي المساعد شغال بيه دلوقتي. عدّله واحفظ لو عايز تغيّره، أو امسحه واحفظ عشان ترجع له.',b:'#eef4ff',c:'#1f4d8f'}
+  : {t:'ده كلامك المحفوظ، والمساعد شغال بيه. لو مسحته واحفظ، يرجع للكلام الافتراضي.',b:'#eaf7ee',c:'#1f6b3a'};
+window.aiModeText = v => aiNote(v).t;
 V.ai=async()=>{
   if(DEMO)return head('المساعد الذكي')+'<div class="empty">القسم ده محتاج ربط Firebase (مش بيشتغل في الوضع التجريبي).</div>';
   let on=true,extra='',upd='',err='';
@@ -245,6 +251,7 @@ V.ai=async()=>{
     const d=await fs.collection('ai_settings').doc('main').get();
     if(d.exists){const x=d.data()||{};on=x.enabled!==false;extra=String(x.extra||'');upd=x.updatedAt||''}
   }catch(e){}
+  const def=aiIsDef(extra), shown=def?AIDEF:extra, note=aiNote(shown);
   let logs=[];
   try{
     const s=await fs.collection('ai_logs').orderBy('ts','desc').limit(50).get();
@@ -264,15 +271,16 @@ V.ai=async()=>{
         <input type="checkbox" id="ai-on" ${on?'checked':''} onchange="aiSwitch(this)">
         <b>المساعد الذكي شغال في المتجر</b>
       </label>
-      <div style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9">لما تقفله، الزبون يكمّل مع المساعد العادي بالردود الجاهزة بدل الذكاء الاصطناعي، والأيقونة تفضل موجودة.${upd?'<br>آخر تغيير: '+fdate(new Date(upd)):''}</div>
+      <div style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9">لما تقفله، المساعد يختفي خالص من المتجر: مفيش أيقونة ✦ ولا شات ولا أي رد جاهز. ولما تشغله تاني يرجع زي ما كان.${upd?'<br>آخر تغيير: '+fdate(new Date(upd)):''}</div>
     </div>
     <h3>كلام المساعد</h3>
     <div class="card" style="padding:16px;margin-bottom:14px">
       <div style="color:var(--mut);font-size:12px;line-height:1.9;margin-bottom:8px">اكتب هنا اللي عايز المساعد يقوله أو يلتزم بيه: أسلوب الكلام، جُمل ترحيب، ردود جاهزة، عروض، أي حاجة. الكلام ده بيتضاف لتعليماته في كل رد. (2000 حرف)</div>
-      <textarea id="ai-extra" rows="7" maxlength="2000" placeholder="مثال: قول للزبون إن الشحن مجاني فوق 1500 ج.م، واشكره في آخر كل رد.">${esc(extra)}</textarea>
+      <div id="ai-mode" style="font-size:12.5px;line-height:1.9;margin-bottom:8px;padding:9px 11px;border-radius:10px;background:${note.b};color:${note.c};font-weight:600">${note.t}</div>
+      <textarea id="ai-extra" rows="12" maxlength="2000" style="min-height:260px">${esc(shown)}</textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
-        <small id="ai-cnt" dir="ltr" style="color:var(--mut);display:inline-block">${extra.length} / 2000</small>
-        <button class="btn" onclick="aiSaveExtra()">حفظ الكلام</button>
+        <small id="ai-cnt" dir="ltr" style="color:var(--mut);display:inline-block">${shown.length} / 2000</small>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="aiResetExtra()">رجّع الافتراضي</button><button class="btn" onclick="aiSaveExtra()">حفظ الكلام</button></span>
       </div>
       <div style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9">ملاحظة: الكلام ده مش بيقدر يغيّر قواعد الرفض — المساعد هيفضل يرفض أي سؤال عن المطور أو الكود أو لوحة التحكم أو المفاتيح أو بيانات عملاء تانية.</div>
     </div>
@@ -295,12 +303,20 @@ window.aiSwitch=async el=>{
 };
 window.aiSaveExtra=async()=>{
   const ta=$('#ai-extra');if(!ta)return;
-  const v=String(ta.value||'').slice(0,2000);
+  const raw=String(ta.value||'').slice(0,2000);
+  const v=(aiIsDef(raw)||!raw.trim())?'':raw;
   try{
     await fs.collection('ai_settings').doc('main').set({extra:v,updatedAt:new Date().toISOString(),by:(au&&au.currentUser?au.currentUser.email:'')},{merge:true});
     try{logEv('ai-extra','تعديل كلام المساعد')}catch(e){}
-    toast('تم حفظ كلام المساعد');
+    if(!v){ta.value=AIDEF;aiPaint(ta.value);toast('المساعد رجع للكلام الافتراضي')}
+    else{aiPaint(v);toast('تم حفظ كلام المساعد')}
   }catch(e){toast('تعذر الحفظ: '+(e.code||e.message),1)}
+};
+window.aiResetExtra=async()=>{const ta=$('#ai-extra');if(!ta)return;ta.value=AIDEF;aiPaint(AIDEF);await aiSaveExtra();};
+window.aiPaint=v=>{
+  const m=$('#ai-mode'),c=$('#ai-cnt'),n=aiNote(v);
+  if(m){m.textContent=n.t;m.style.background=n.b;m.style.color=n.c}
+  if(c)c.textContent=String(v||'').length+' / 2000';
 };
 V.dash=async()=>{await load('orders','products','users');
   const ok=C.orders.filter(o=>o.status!=='cancelled');const low=C.products.filter(p=>(p.stock||0)<=5);
@@ -724,6 +740,6 @@ window.pushU = function(uid){
 };
 })();
 </script>
-<script>document.addEventListener('input',function(e){if(e.target&&e.target.id==='ai-extra'){var c=document.getElementById('ai-cnt');if(c)c.textContent=e.target.value.length+' / 2000'}});</script>
+<script>document.addEventListener('input',function(e){if(e.target&&e.target.id==='ai-extra'){if(window.aiPaint)window.aiPaint(e.target.value)}});</script>
 </body>
 </html>
