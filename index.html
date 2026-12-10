@@ -4824,7 +4824,81 @@ window.addEventListener("error", function(ev) {
     }
     return false;
   };
+  /* ===== إعدادات المساعد من اللوحة + سجل الأسئلة. لو فشل أي حاجة، المساعد يكمل عادي. ===== */
+  var AI_FLAG = { on: true, at: 0, extra: "" };
+  var PEND = { q: "", done: true, src: "ai" };
+  var aiFS = function() {
+    try {
+      if (window.MRVN_IS_DEMO || !window.firebase || !firebase.firestore) return null;
+      if (!firebase.apps || !firebase.apps.length) return null;
+      return firebase.firestore();
+    } catch (e) {
+      return null;
+    }
+  };
+  var aiLog = function(q, a, src) {
+    try {
+      var fs = aiFS();
+      if (!fs || !q || !a) return;
+      fs.collection("ai_logs").add({
+        q: String(q).slice(0, 500),
+        a: String(a).slice(0, 1200),
+        src: src || "ai",
+        lang: document.documentElement.lang || "ar",
+        ts: Date.now(),
+        at: (new Date()).toISOString()
+      }).catch(function() {});
+    } catch (e) {}
+  };
+  var add0 = add;
+  add = function(txt, who, links) {
+    try {
+      if (who === "ai" && !PEND.done && PEND.q) {
+        PEND.done = true;
+        aiLog(PEND.q, txt, PEND.src);
+      }
+    } catch (e) {}
+    return add0(txt, who, links);
+  };
+  var aiFlagApply = function(d) {
+    AI_FLAG.on = !(d && d.enabled === false);
+    AI_FLAG.extra = d && typeof d.extra === "string" ? d.extra.slice(0, 2000) : "";
+    AI_FLAG.at = Date.now();
+    try {
+      localStorage.setItem("mrvn_ai_flag", JSON.stringify({ on: AI_FLAG.on, x: AI_FLAG.extra, t: AI_FLAG.at }));
+    } catch (e) {}
+  };
+  var aiFlagRead = function() {
+    try {
+      var c = JSON.parse(localStorage.getItem("mrvn_ai_flag") || "null");
+      if (c && typeof c.on === "boolean" && Date.now() - (c.t || 0) < 180000) {
+        AI_FLAG.on = c.on;
+        AI_FLAG.extra = typeof c.x === "string" ? c.x.slice(0, 2000) : "";
+      }
+    } catch (e) {}
+    var fs = aiFS();
+    if (!fs) return false;
+    try {
+      var ref = fs.collection("ai_settings").doc("main");
+      ref.get().then(function(d) {
+        aiFlagApply(d && d.exists ? d.data() : null);
+      }).catch(function() {});
+      if (ref.onSnapshot) ref.onSnapshot(function(d) {
+        aiFlagApply(d && d.exists ? d.data() : null);
+      }, function() {});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  var aiFlagTry = 0;
+  var aiFlagBoot = function() {
+    if (aiFlagRead()) return;
+    if (aiFlagTry++ < 20) setTimeout(aiFlagBoot, 500);
+  };
+
   var localAnswer = function(q) {
+    PEND.src = "local";
     if (troubleAnswer(q)) return;
     if (productAnswer(q)) return;
     var n = norm(q);
@@ -4879,7 +4953,7 @@ window.addEventListener("error", function(ev) {
     }
   };
   var aiOn = function() {
-    return !!AI_URL && !AI.off && AI.sent < 60 && navigator.onLine !== false;
+    return !!AI_URL && AI_FLAG.on !== false && !AI.off && AI.sent < 60 && navigator.onLine !== false;
   };
   var aiCat = function() {
     var P = prod() || [], out = [];
@@ -4951,7 +5025,8 @@ window.addEventListener("error", function(ev) {
           dev: aiDev(),
           loggedIn: !!(window.MRVN && window.MRVN.Auth && window.MRVN.Auth.current),
           history: hist,
-          cat: aiCat()
+          cat: aiCat(),
+          x: AI_FLAG.extra || ""
         })
       }).then(function(r) {
         if (!r.ok) throw new Error("http" + r.status);
@@ -4975,6 +5050,9 @@ window.addEventListener("error", function(ev) {
     }
   };
   var answer = function(q) {
+    PEND.q = q;
+    PEND.done = false;
+    PEND.src = "ai";
     var go = function() {
       if (!aiOn()) {
         localAnswer(q);
@@ -5044,6 +5122,7 @@ window.addEventListener("error", function(ev) {
   window.addEventListener("load", function() {
     FAB.hidden = false;
   });
+  aiFlagBoot();
   window.MRVN_ASST = { open, close, ask: function(q) {
     open();
     add(q, "bo");
